@@ -252,14 +252,46 @@ function showGeneratedImage(container,src,filename){
  const img=document.createElement('img');img.className='photo-preview';img.alt='Hasil gambar KIFO';img.src=src;container.appendChild(img);
  const link=document.createElement('a');link.href=src;link.download=filename;link.textContent='⬇ Simpan Gambar';link.className='primary';link.style.display='inline-block';link.style.textDecoration='none';link.style.marginTop='12px';container.appendChild(link);
 }
-async function generatePhoto(){
- const prompt=document.getElementById('generateInput').value.trim(),button=document.getElementById('generateButton'),result=document.getElementById('generateResult');
- if(!prompt){alert('Tuliskan deskripsi gambar terlebih dahulu.');return}
- button.disabled=true;button.textContent='Sedang membuat gambar...';result.textContent='KIFO sedang membuat gambar. Proses ini mungkin membutuhkan waktu.';
- try{const data=await askKifo({mode:'photo-generate',message:prompt});if(!data.image)throw new Error('Server tidak mengirim gambar.');showGeneratedImage(result,data.image,'kifo-generator.jpg')}
- catch(e){result.textContent='Gagal membuat gambar: '+e.message}
- finally{button.disabled=false;button.textContent='Buat Gambar ✨'}
+
+async function generatePhoto() {
+  const prompt = document.getElementById('generateInput').value.trim();
+  const style = document.getElementById('generateStyle').value;
+  const ratio = document.getElementById('generateRatio').value;
+
+  const button = document.getElementById('generateButton');
+  const result = document.getElementById('generateResult');
+
+  if (!prompt) {
+    alert('Tuliskan deskripsi gambar terlebih dahulu.');
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'Sedang membuat gambar...';
+  result.textContent = 'KIFO sedang membuat gambar. Proses ini mungkin membutuhkan waktu.';
+
+  try {
+    const data = await askKifo({
+      mode: 'photo-generate',
+      message: prompt,
+      style: style,
+      ratio: ratio
+    });
+
+    if (!data.image) {
+      throw new Error('Server tidak mengirim gambar.');
+    }
+
+    showGeneratedImage(result, data.image, 'kifo-generator.jpg');
+
+  } catch (e) {
+    result.textContent = 'Gagal membuat gambar: ' + e.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Buat Gambar ✨';
+  }
 }
+
 async function editPhoto(){
  const button=document.getElementById('editButton'),result=document.getElementById('editResult'),prompt=document.getElementById('editInput').value.trim();
  try{
