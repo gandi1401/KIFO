@@ -218,7 +218,14 @@ export async function onRequestPost({ request, env }) {
 
 
     // 6. AI ANALISIS FOTO
-    if (mode === "photo-analyze") {
+    if (mode === "photo-analyze") {     
+      // Persetujuan lisensi Meta untuk model Vision
+      await env.AI.run(
+        "@cf/meta/llama-3.2-11b-vision-instruct",
+        {
+          prompt: "agree"
+        }
+      );
       const image = getImageBase64(body.image);
 
       if (!image) {
