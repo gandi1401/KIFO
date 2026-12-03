@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101323">
+<title>KIFO - AI Tools Platform</title>
+<meta name="description" content="KIFO adalah platform AI untuk chat, menulis, menerjemahkan, membuat gambar, mengedit foto, dan menganalisis foto.">
+<style>
+:root{--bg:#101323;--panel:#191e32;--panel2:#202741;--text:#f5f6ff;--muted:#a3abc4;--purple:#8b75ff;--blue:#42b9ed;--border:#303750}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.6;cursor:wait}
+header{min-height:70px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;background:#101323ed;backdrop-filter:blur(12px);z-index:10}
+.logo{font-size:26px;font-weight:900;letter-spacing:2px}.logo span{color:var(--purple)}
+nav{display:flex;gap:18px;align-items:center}nav button{border:0;background:none;color:var(--muted);font-size:14px}nav button:hover{color:white}
+.pro-btn,.primary{background:linear-gradient(110deg,#7865f6,#4d9ef7);color:white;border:0;border-radius:10px;padding:12px 18px;font-weight:bold}
+.menu-btn{display:none;background:none;color:white;border:0;font-size:25px}
+main{max-width:1150px;margin:auto;padding:35px 20px 70px}
+.hero{text-align:center;padding:55px 10px 35px}
+.tag{display:inline-block;padding:8px 14px;border-radius:30px;background:#292447;color:#c5baff;font-size:12px}
+h1{font-size:clamp(34px,6vw,58px);margin:20px 0 12px}
+.gradient{background:linear-gradient(90deg,#a58bff,#55c5f1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);line-height:1.7;max-width:600px;margin:0 auto}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:35px 0}
+.tool{text-align:left;background:var(--panel);border:1px solid var(--border);padding:22px;border-radius:16px;color:white;transition:.2s}
+.tool:hover{border-color:var(--purple);transform:translateY(-3px)}
+.tool .emoji{font-size:28px}.tool h3{margin:15px 0 8px}.tool p{font-size:13px;color:var(--muted);line-height:1.6}
+.workspace{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:24px;margin-top:30px}
+.workspace h2{margin-top:0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.tab{border:1px solid var(--border);background:var(--panel2);color:var(--muted);padding:10px 15px;border-radius:9px}
+.tab.active{background:#393064;color:white;border-color:var(--purple)}
+.field{margin:15px 0}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:9px}
+textarea,input,select{width:100%;background:#11172a;border:1px solid var(--border);color:white;border-radius:10px;padding:14px;outline:none}
+textarea{min-height:125px;resize:vertical;line-height:1.6}
+textarea:focus,input:focus,select:focus{border-color:var(--purple)}
+input[type=file]{padding:12px}
+.action{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.result{background:#11172a;border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:20px;min-height:65px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.result small{color:var(--muted)}
+.note{color:#f4c979;font-size:12px;line-height:1.6}
+.hidden{display:none!important}
+.chatbox{height:320px;overflow-y:auto;background:#11172a;border:1px solid var(--border);border-radius:12px;padding:15px;margin-bottom:15px}
+.message{padding:12px 14px;border-radius:12px;margin:8px 0;max-width:90%;line-height:1.6;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{background:#252b43}.user{background:#41366e;margin-left:auto}
+.pricing{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:25px}
+.price-card{border:1px solid var(--border);background:var(--panel);border-radius:16px;padding:25px}
+.price-card.featured{border-color:var(--purple)}.price{font-size:32px;font-weight:bold;margin:15px 0}
+.price-card li{color:var(--muted);margin:12px 0;font-size:14px}
+.photo-preview{display:block;width:100%;max-width:500px;max-height:450px;object-fit:contain;margin:15px auto;border-radius:12px;border:1px solid var(--border)}
+.photo-result{text-align:center;background:#11172a;border:1px solid var(--border);border-radius:12px;padding:15px;margin-top:20px;overflow-wrap:anywhere}
+.photo-result img{display:block}
+footer{border-top:1px solid var(--border);padding:28px 15px;text-align:center;color:var(--muted);font-size:13px;line-height:1.8}
+@media(max-width:700px){
+header{padding:0 17px}nav{display:none;position:absolute;top:70px;left:0;right:0;background:#171c30;padding:20px;flex-direction:column;align-items:stretch;border-bottom:1px solid var(--border)}
+nav.open{display:flex}nav button{text-align:left;padding:8px}.menu-btn{display:block}
+.tools{grid-template-columns:1fr}.pricing{grid-template-columns:1fr}.hero{padding-top:35px}
+main{padding-left:15px;padding-right:15px}.workspace{padding:17px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">KI<span>FO</span></div>
+<button class="menu-btn" onclick="toggleMenu()">☰</button>
+<nav id="nav">
+<button onclick="goHome()">Beranda</button><button onclick="openTool('chat')">AI Chat</button>
+<button onclick="openTool('writer')">AI Penulis</button><button onclick="openTool('translate')">Penerjemah</button>
+<button onclick="openTool('generate')">Generator Foto</button><button onclick="goPricing()">Harga Pro</button>
+</nav>
+<button class="pro-btn" onclick="goPricing()">KIFO Pro ✦</button>
+</header>
+<main id="home">
+<section class="hero">
+<span class="tag">✦ YOUR AI PRODUCTIVITY PLATFORM</span>
+<h1>Kerjakan Lebih Banyak<br><span class="gradient">Dengan Kecerdasan AI</span></h1>
+<p>Satu tempat untuk membantu pekerjaan, menulis, menerjemahkan, membuat gambar, dan memahami foto. Sederhana, cepat, dan mudah digunakan.</p>
+</section>
+<section class="tools">
+<button class="tool" onclick="openTool('chat')"><div class="emoji">🤖</div><h3>AI Chat</h3><p>Tempat bertanya, mencari ide, dan mendapatkan bantuan.</p></button>
+<button class="tool" onclick="openTool('writer')"><div class="emoji">✍️</div><h3>AI Penulis</h3><p>Bantu membuat artikel, deskripsi produk, dan konten.</p></button>
+<button class="tool" onclick="openTool('translate')"><div class="emoji">🌍</div><h3>AI Penerjemah</h3><p>Terjemahkan teks ke berbagai bahasa.</p></button>
+<button class="tool" onclick="openTool('generate')"><div class="emoji">🎨</div><h3>Generator Foto AI</h3><p>Buat gambar dari deskripsi atau ide yang kamu tulis.</p></button>
+<button class="tool" onclick="openTool('edit')"><div class="emoji">🖼️</div><h3>Edit Foto AI</h3><p>Unggah foto dan berikan instruksi perubahan.</p></button>
+<button class="tool" onclick="openTool('analyze')"><div class="emoji">🔍</div><h3>Analisis Foto AI</h3><p>Unggah foto dan minta AI menjelaskan isinya.</p></button>
+</section>
+<section class="workspace" id="workspace">
+<h2>Ruang Kerja KIFO</h2>
+<div class="tabs">
+<button class="tab active" id="tab-chat" onclick="openTool('chat')">🤖 AI Chat</button>
+<button class="tab" id="tab-writer" onclick="openTool('writer')">✍️ Penulis</button>
+<button class="tab" id="tab-translate" onclick="openTool('translate')">🌍 Penerjemah</button>
+<button class="tab" id="tab-generate" onclick="openTool('generate')">🎨 Generator</button>
+<button class="tab" id="tab-edit" onclick="openTool('edit')">🖼️ Edit Foto</button>
+<button class="tab" id="tab-analyze" onclick="openTool('analyze')">🔍 Analisis</button>
+</div>
+<div id="chat">
+<div class="chatbox" id="chatbox"><div class="message bot">Halo! Selamat datang di KIFO. 👋
+
+Saya KIFO AI, siap membantu menjawab pertanyaan, mencari ide, dan membantu pekerjaanmu.
+
+Apa yang ingin kamu tanyakan hari ini?</div></div>
+<div class="field"><label>Tulis pertanyaan kamu</label><textarea id="chatInput" maxlength="3000" placeholder="Contoh: Bantu saya membuat ide usaha kecil..."></textarea></div>
+<button class="primary" id="chatButton" onclick="sendChat()">Kirim Pertanyaan ➜</button>
+</div>
+<div id="writer" class="hidden">
+<div class="field"><label>Jenis tulisan</label><select id="writeType"><option>Artikel</option><option>Deskripsi Produk</option><option>Caption Media Sosial</option><option>Ide Bisnis</option><option>Surat Resmi</option></select></div>
+<div class="field"><label>Topik tulisan</label><textarea id="writeInput" maxlength="3000" placeholder="Contoh: Manfaat menanam kopi di pekarangan..."></textarea></div>
+<button class="primary" id="writeButton" onclick="writeAI()">Buat Tulisan ✨</button>
+<div class="result" id="writeResult"><small>Hasil tulisan akan tampil di sini.</small></div>
+<button class="tab" onclick="copyResult('writeResult')">Salin Hasil</button>
+</div>
+<div id="translate" class="hidden">
+<div class="field"><label>Bahasa asal</label><select id="fromLang"><option>Indonesia</option><option>Inggris</option><option>Arab</option><option>Jepang</option><option>Korea</option><option>Mandarin</option><option>Prancis</option><option>Jerman</option><option>Spanyol</option></select></div>
+<div class="field"><label>Bahasa tujuan</label><select id="toLang"><option>Inggris</option><option>Indonesia</option><option>Arab</option><option>Jepang</option><option>Korea</option><option>Mandarin</option><option>Prancis</option><option>Jerman</option><option>Spanyol</option></select></div>
+<div class="field"><label>Teks yang ingin diterjemahkan</label><textarea id="translateInput" maxlength="3000" placeholder="Masukkan teks di sini..."></textarea></div>
+<button class="primary" id="translateButton" onclick="translateAI()">Terjemahkan 🌍</button>
+<div class="result" id="translateResult"><small>Hasil terjemahan akan tampil di sini.</small></div>
+<button class="tab" onclick="copyResult('translateResult')">Salin Hasil</button>
+</div>
+<div id="generate" class="hidden">
+<h3>🎨 Generator Foto AI</h3><p class="note">Tuliskan gambar yang ingin kamu buat. Jelaskan objek, suasana, warna, dan gaya gambar.</p>
+<div class="field"><label>Deskripsi gambar</label><textarea id="generateInput" maxlength="2000" placeholder="Contoh: Pemandangan desa Indonesia, kebun kopi hijau, cahaya matahari pagi, fotografi realistis..."></textarea></div>
+<button class="primary" id="generateButton" onclick="generatePhoto()">Buat Gambar ✨</button>
+<div class="photo-result" id="generateResult"><small>Hasil gambar akan tampil di sini.</small></div>
+</div>
+<div id="edit" class="hidden">
+<h3>🖼️ Edit Foto AI</h3><p class="note">Pilih foto dari perangkat, lalu tuliskan perubahan yang diinginkan.</p>
+<div class="field"><label>Pilih foto</label><input type="file" id="editFile" accept="image/jpeg,image/png,image/webp" onchange="previewPhoto('editFile','editPreview')"></div>
+<img id="editPreview" class="photo-preview hidden" alt="Pratinjau foto yang akan diedit">
+<div class="field"><label>Instruksi edit foto</label><textarea id="editInput" maxlength="1000" placeholder="Contoh: Ubah latar belakang menjadi taman hijau yang indah..."></textarea></div>
+<button class="primary" id="editButton" onclick="editPhoto()">Edit Foto ✨</button>
+<div class="photo-result" id="editResult"><small>Hasil edit foto akan tampil di sini.</small></div>
+</div>
+<div id="analyze" class="hidden">
+<h3>🔍 Analisis Foto AI</h3><p class="note">Unggah foto dan tanyakan apa yang ingin kamu ketahui.</p>
+<div class="field"><label>Pilih foto</label><input type="file" id="analyzeFile" accept="image/jpeg,image/png,image/webp" onchange="previewPhoto('analyzeFile','analyzePreview')"></div>
+<img id="analyzePreview" class="photo-preview hidden" alt="Pratinjau foto untuk dianalisis">
+<div class="field"><label>Pertanyaan tentang foto (opsional)</label><textarea id="analyzeInput" maxlength="1000" placeholder="Contoh: Jelaskan benda apa saja yang terlihat di foto ini..."></textarea></div>
+<button class="primary" id="analyzeButton" onclick="analyzePhoto()">Analisis Foto 🔍</button>
+<div class="result" id="analyzeResult"><small>Hasil analisis akan tampil di sini.</small></div>
+<button class="tab" onclick="copyResult('analyzeResult')">Salin Hasil</button>
+</div>
+<p class="note">KIFO menggunakan layanan AI Workers AI. Ketersediaan model dan jumlah penggunaan mengikuti kuota layanan Cloudflare. Periksa kembali informasi penting yang dihasilkan AI.</p>
+</section>
+<section id="pricing" style="margin-top:65px">
+<div class="hero" style="padding:20px 0"><span class="tag">PILIH PAKET KAMU</span><h2 style="font-size:34px">Gratis untuk Memulai,<br><span class="gradient">Pro untuk Berkembang</span></h2><p>Mulai dari paket gratis. Tingkatkan ke Pro saat fitur premium sudah tersedia.</p></div>
+<div class="pricing">
+<div class="price-card"><span class="tag">FREE</span><h2>Paket Gratis</h2><div class="price">Rp0</div><ul><li>✓ Akses AI Chat</li><li>✓ AI Penulis</li><li>✓ AI Penerjemah</li><li>✓ Generator Foto AI</li><li>✓ Edit dan Analisis Foto</li><li>✓ Tanpa biaya berlangganan</li></ul><button class="tab" onclick="goHome()">Mulai Gratis</button></div>
+<div class="price-card featured"><span class="tag">✦ PREMIUM</span><h2>KIFO Pro</h2><div class="price">Segera Hadir</div><ul><li>✓ Rencana akses model AI premium</li><li>✓ Rencana batas penggunaan lebih tinggi</li><li>✓ Fitur produktivitas tambahan</li><li>✓ Rencana pengalaman tanpa iklan</li></ul><button class="pro-btn" onclick="alert('KIFO Pro belum dibuka. Nantikan peluncurannya!')">Segera Hadir</button></div>
+</div>
+</section>
+</main>
+<footer><div class="logo">KI<span>FO</span></div>Platform AI untuk membantu pekerjaanmu.<br>© 2026 KIFO. All rights reserved.</footer>
+<script>
+const toolNames=['chat','writer','translate','generate','edit','analyze'];
+function toggleMenu(){document.getElementById('nav').classList.toggle('open')}
+function goHome(){document.getElementById('home').scrollIntoView({behavior:'smooth'});document.getElementById('nav').classList.remove('open')}
+function goPricing(){document.getElementById('pricing').scrollIntoView({behavior:'smooth'});document.getElementById('nav').classList.remove('open')}
+function openTool(name){
+ toolNames.forEach(id=>{
+  document.getElementById(id).classList.toggle('hidden',id!==name);
+  document.getElementById('tab-'+id).classList.toggle('active',id===name);
+ });
+ document.getElementById('workspace').scrollIntoView({behavior:'smooth'});
+ document.getElementById('nav').classList.remove('open');
+}
+async function askKifo(payload){
+ const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+ let data;try{data=await response.json()}catch(e){throw new Error('Respons server tidak valid.')}
+ if(!response.ok)throw new Error(data.error||'Layanan AI mengalami kesalahan.');
+ return data;
+}
+async function sendChat(){
+ const input=document.getElementById('chatInput'),button=document.getElementById('chatButton'),value=input.value.trim(),box=document.getElementById('chatbox');
+ if(!value){alert('Silakan tulis pertanyaan terlebih dahulu.');return}
+ const user=document.createElement('div');user.className='message user';user.textContent=value;box.appendChild(user);input.value='';button.disabled=true;
+ const bot=document.createElement('div');bot.className='message bot';bot.textContent='KIFO sedang berpikir...';box.appendChild(bot);box.scrollTop=box.scrollHeight;
+ try{const data=await askKifo({mode:'chat',message:value});bot.textContent=data.answer||'Tidak ada jawaban.'}
+ catch(e){bot.textContent='Maaf, terjadi kesalahan: '+e.message}
+ finally{button.disabled=false;box.scrollTop=box.scrollHeight}
+}
+async function writeAI(){
+ const topic=document.getElementById('writeInput').value.trim(),type=document.getElementById('writeType').value,result=document.getElementById('writeResult'),button=document.getElementById('writeButton');
+ if(!topic){alert('Masukkan topik tulisan terlebih dahulu.');return}
+ button.disabled=true;button.textContent='Sedang membuat tulisan...';result.textContent='KIFO sedang menulis. Mohon tunggu...';
+ try{const data=await askKifo({mode:'writer',type,message:topic});result.textContent=data.answer||'Tidak ada hasil.'}
+ catch(e){result.textContent='Maaf, terjadi kesalahan: '+e.message}
+ finally{button.disabled=false;button.textContent='Buat Tulisan ✨'}
+}
+async function translateAI(){
+ const value=document.getElementById('translateInput').value.trim(),from=document.getElementById('fromLang').value,to=document.getElementById('toLang').value,result=document.getElementById('translateResult'),button=document.getElementById('translateButton');
+ if(!value){alert('Masukkan teks yang ingin diterjemahkan.');return}if(from===to){alert('Bahasa asal dan tujuan harus berbeda.');return}
+ button.disabled=true;button.textContent='Sedang menerjemahkan...';result.textContent='KIFO sedang menerjemahkan...';
+ try{const data=await askKifo({mode:'translate',from,to,message:value});result.textContent=data.answer||'Tidak ada hasil.'}
+ catch(e){result.textContent='Maaf, terjadi kesalahan: '+e.message}
+ finally{button.disabled=false;button.textContent='Terjemahkan 🌍'}
+}
+function getPhotoFile(id){
+ const file=document.getElementById(id).files[0];if(!file)throw new Error('Pilih foto terlebih dahulu.');
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Format foto harus JPG, PNG, atau WebP.');
+ if(file.size>4*1024*1024)throw new Error('Ukuran foto maksimal 4 MB. Pilih foto yang lebih kecil.');
+ return file;
+}
+function previewPhoto(inputId,previewId){
+ const input=document.getElementById(inputId),preview=document.getElementById(previewId),file=input.files[0];
+ if(!file){preview.classList.add('hidden');preview.removeAttribute('src');return}
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)){alert('Format foto harus JPG, PNG, atau WebP.');input.value='';preview.classList.add('hidden');return}
+ if(file.size>4*1024*1024){alert('Ukuran foto maksimal 4 MB.');input.value='';preview.classList.add('hidden');return}
+ if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);
+ preview.dataset.objectUrl=URL.createObjectURL(file);preview.src=preview.dataset.objectUrl;preview.classList.remove('hidden');
+}
+function fileToDataURL(file){
+ return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Gagal membaca foto.'));reader.readAsDataURL(file)})
+}
+function showGeneratedImage(container,src,filename){
+ container.replaceChildren();
+ const img=document.createElement('img');img.className='photo-preview';img.alt='Hasil gambar KIFO';img.src=src;container.appendChild(img);
+ const link=document.createElement('a');link.href=src;link.download=filename;link.textContent='⬇ Simpan Gambar';link.className='primary';link.style.display='inline-block';link.style.textDecoration='none';link.style.marginTop='12px';container.appendChild(link);
+}
+async function generatePhoto(){
+ const prompt=document.getElementById('generateInput').value.trim(),button=document.getElementById('generateButton'),result=document.getElementById('generateResult');
+ if(!prompt){alert('Tuliskan deskripsi gambar terlebih dahulu.');return}
+ button.disabled=true;button.textContent='Sedang membuat gambar...';result.textContent='KIFO sedang membuat gambar. Proses ini mungkin membutuhkan waktu.';
+ try{const data=await askKifo({mode:'photo-generate',message:prompt});if(!data.image)throw new Error('Server tidak mengirim gambar.');showGeneratedImage(result,data.image,'kifo-generator.jpg')}
+ catch(e){result.textContent='Gagal membuat gambar: '+e.message}
+ finally{button.disabled=false;button.textContent='Buat Gambar ✨'}
+}
+async function editPhoto(){
+ const button=document.getElementById('editButton'),result=document.getElementById('editResult'),prompt=document.getElementById('editInput').value.trim();
+ try{
+  const file=getPhotoFile('editFile');if(!prompt){alert('Tuliskan instruksi edit foto.');return}
+  button.disabled=true;button.textContent='Sedang mengedit foto...';result.textContent='KIFO sedang mengedit foto. Mohon tunggu...';
+  const image=await fileToDataURL(file),data=await askKifo({mode:'photo-edit',image,message:prompt});
+  if(!data.image)throw new Error('Server tidak mengirim gambar hasil edit.');showGeneratedImage(result,data.image,'kifo-edit.jpg');
+ }catch(e){result.textContent='Gagal mengedit foto: '+e.message}
+ finally{button.disabled=false;button.textContent='Edit Foto ✨'}
+}
+async function analyzePhoto(){
+ const button=document.getElementById('analyzeButton'),result=document.getElementById('analyzeResult'),question=document.getElementById('analyzeInput').value.trim();
+ try{
+  const file=getPhotoFile('analyzeFile');button.disabled=true;button.textContent='Sedang menganalisis...';result.textContent='KIFO sedang memeriksa foto. Mohon tunggu...';
+  const image=await fileToDataURL(file),data=await askKifo({mode:'photo-analyze',image,message:question||'Jelaskan isi foto ini secara detail.'});
+  result.textContent=data.answer||'Tidak ada hasil analisis.';
+ }catch(e){result.textContent='Gagal menganalisis foto: '+e.message}
+ finally{button.disabled=false;button.textContent='Analisis Foto 🔍'}
+}
+async function copyResult(id){
+ const text=document.getElementById(id).innerText.trim();
+ if(!text||text.includes('Hasil tulisan akan tampil')||text.includes('Hasil terjemahan akan tampil')){alert('Belum ada hasil untuk disalin.');return}
+ try{await navigator.clipboard.writeText(text);alert('Berhasil disalin!')}
+ catch(e){alert('Gagal menyalin. Tekan lama teks hasil, lalu pilih Salin.')}
+}
+</script>
+</body>
+</html>
