@@ -303,22 +303,58 @@ function openTool(name){
   document.getElementById('workspace').scrollIntoView({behavior:'smooth'});
   document.getElementById('nav').classList.remove('open');
 }
-function sendChat(){
+
+async function sendChat(){
   const input=document.getElementById('chatInput');
   const value=input.value.trim();
-  if(!value){alert('Silakan tulis pertanyaan terlebih dahulu.');return;}
+
+  if(!value){
+    alert('Silakan tulis pertanyaan terlebih dahulu.');
+    return;
+  }
+
   const box=document.getElementById('chatbox');
+
   const user=document.createElement('div');
   user.className='message user';
   user.textContent=value;
   box.appendChild(user);
+
+  input.value='';
+
   const bot=document.createElement('div');
   bot.className='message bot';
-  bot.textContent='Terima kasih atas pertanyaanmu! Ini masih versi demo KIFO. Untuk memberikan jawaban AI sungguhan, kita perlu menghubungkan layanan AI melalui backend yang aman.';
+  bot.textContent='KIFO sedang berpikir...';
   box.appendChild(bot);
-  input.value='';
+
+  box.scrollTop=box.scrollHeight;
+
+  try{
+    const response=await fetch('/api/chat',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json'
+      },
+      body:JSON.stringify({
+        message:value
+      })
+    });
+
+    const data=await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error || 'AI belum bisa menjawab.');
+    }
+
+    bot.textContent=data.answer || 'Tidak ada jawaban dari AI.';
+
+  }catch(error){
+    bot.textContent='Maaf, terjadi kesalahan: '+error.message;
+  }
+
   box.scrollTop=box.scrollHeight;
 }
+
 function writeDemo(){
   const topic=document.getElementById('writeInput').value.trim();
   const type=document.getElementById('writeType').value;
