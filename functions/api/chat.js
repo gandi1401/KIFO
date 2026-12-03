@@ -124,28 +124,65 @@ export async function onRequestPost({ request, env }) {
       });
     }
 
-    // 4. AI GENERATOR FOTO
-    if (mode === "photo-generate") {
-      if (!message) return fail("Deskripsi gambar belum diisi.");
-      if (message.length > 2000) return fail("Deskripsi terlalu panjang.");
+    
+// 4. AI GENERATOR FOTO
+if (mode === "photo-generate") {
+  if (!message) return fail("Deskripsi gambar belum diisi.");
+  if (message.length > 2000) {
+    return fail("Deskripsi terlalu panjang.");
+  }
 
-      const result = await env.AI.run(
-        "@cf/black-forest-labs/flux-1-schnell",
-        {
-          prompt: message,
-          steps: 4
-        }
-      );
+  // LANGKAH 1: AI MENYEMPURNAKAN PROMPT
+  const enhanced = await env.AI.run(
+    "@cf/meta/llama-3.1-8b-instruct-fast",
+    {
+      prompt: `You are a professional AI image prompt engineer.
 
-      if (!result.image) {
-        throw new Error("Model tidak mengembalikan gambar.");
-      }
+Convert the user's image description into a detailed,
+clear English prompt for an AI image generator.
 
-      return Response.json({
-        success: true,
-        image: "data:image/jpeg;base64," + result.image
-      });
+Instructions:
+- Preserve the user's original intention.
+- Keep all requested objects, people, activities and locations.
+- Improve visual details, composition, lighting and background.
+- Describe realistic textures and natural colors when appropriate.
+- Respect the artistic style requested by the user.
+- Do not add unrelated objects or change the scene.
+- Do not include explanations or introductions.
+- Return only the final image prompt.
+
+User description:
+${message}
+
+Enhanced image prompt:`,
+      max_tokens: 400
     }
+  );
+
+  const finalPrompt =
+    typeof enhanced.response === "string" &&
+    enhanced.response.trim()
+      ? enhanced.response.trim()
+      : message;
+
+  // LANGKAH 2: GENERATE GAMBAR
+  const result = await env.AI.run(
+    "@cf/black-forest-labs/flux-1-schnell",
+    {
+      prompt: finalPrompt,
+      steps: 4
+    }
+  );
+
+  if (!result.image) {
+    throw new Error("Model tidak mengembalikan gambar.");
+  }
+
+  return Response.json({
+    success: true,
+    image: "data:image/jpeg;base64," + result.image
+  });
+}
 
  
     // 5. AI EDIT FOTO
