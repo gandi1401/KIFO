@@ -121,12 +121,44 @@ Apa yang ingin kamu tanyakan hari ini?</div></div>
 <button class="tab" onclick="copyResult('translateResult')">Salin Hasil</button>
 </div>
 <div id="generate" class="hidden">
-<h3>🎨 Generator Foto AI</h3><p class="note">Tuliskan gambar yang ingin kamu buat. Jelaskan objek, suasana, warna, dan gaya gambar.</p>
-<div class="field"><label>Deskripsi gambar</label><textarea id="generateInput" maxlength="2000" placeholder="Contoh: Pemandangan desa Indonesia, kebun kopi hijau, cahaya matahari pagi, fotografi realistis..."></textarea></div>
-<button class="primary" id="generateButton" onclick="generatePhoto()">Buat Gambar ✨</button>
-<div class="photo-result" id="generateResult"><small>Hasil gambar akan tampil di sini.</small></div>
+
+<h3>🎨 Generator Foto AI</h3>
+<p class="note">Tuliskan gambar yang ingin kamu buat. Jelaskan objek, suasana, warna, dan gaya gambar.</p>
+
+<div class="field">
+  <label>Deskripsi gambar</label>
+  <textarea id="generateInput" maxlength="2000" placeholder="Contoh: Pemandangan desa Indonesia, kebun kopi hijau, cahaya matahari pagi..."></textarea>
 </div>
+
+<div class="field">
+  <label>🎨 Gaya gambar</label>
+  <select id="generateStyle">
+    <option value="realistic">Fotografi Realistis</option>
+    <option value="cinematic">Sinematik</option>
+    <option value="anime">Anime</option>
+    <option value="3d">3D Render</option>
+    <option value="illustration">Ilustrasi</option>
+  </select>
+</div>
+
+<div class="field">
+  <label>📐 Ukuran gambar</label>
+  <select id="generateRatio">
+    <option value="1:1">Persegi (1:1)</option>
+    <option value="16:9">Landscape (16:9)</option>
+    <option value="9:16">Portrait (9:16)</option>
+  </select>
+</div>
+
+<button class="primary" id="generateButton" onclick="generatePhoto()">Buat Gambar ✨</button>
+
+<div class="photo-result" id="generateResult">
+  <small>Hasil gambar akan tampil di sini.</small>
+</div>
+</div>
+
 <div id="edit" class="hidden">
+
 <h3>🖼️ Edit Foto AI</h3><p class="note">Pilih foto dari perangkat, lalu tuliskan perubahan yang diinginkan.</p>
 <div class="field"><label>Pilih foto</label><input type="file" id="editFile" accept="image/jpeg,image/png,image/webp" onchange="previewPhoto('editFile','editPreview')"></div>
 <img id="editPreview" class="photo-preview hidden" alt="Pratinjau foto yang akan diedit">
