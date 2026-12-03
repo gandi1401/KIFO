@@ -100,7 +100,98 @@ export async function onRequestPost({ request, env }) {
         return fail("Bahasa asal dan tujuan tidak valid.");
       }
 
-      const result = await env.AI.run(
+      
+// 4. AI GENERATOR FOTO
+if (mode === "photo-generate") {
+  if (!message) return fail("Deskripsi gambar belum diisi.");
+  if (message.length > 2000) {
+    return fail("Deskripsi terlalu panjang.");
+  }
+
+  // Pilihan gaya gambar
+  const styles = {
+    realistic: "Photorealistic photography, realistic textures, natural colors",
+    cinematic: "Cinematic photography, dramatic lighting, film color grading",
+    anime: "High quality Japanese anime art style, beautiful detailed illustration",
+    "3d": "High quality 3D render, detailed 3D objects, realistic lighting",
+    illustration: "Beautiful digital illustration, detailed artistic composition"
+  };
+
+  // Pilihan komposisi gambar
+  const ratios = {
+    "1:1": "Square composition, centered subject, balanced framing",
+    "16:9": "Wide landscape composition, horizontal framing, cinematic scenery",
+    "9:16": "Vertical portrait composition, vertical framing, subject arranged vertically"
+  };
+
+  const selectedStyle = styles[body.style] || styles.realistic;
+  const selectedRatio = ratios[body.ratio] || ratios["1:1"];
+
+  // LANGKAH 1: AI MENYEMPURNAKAN PROMPT
+  const enhanced = await env.AI.run(
+    "@cf/meta/llama-3.1-8b-instruct-fast",
+    {
+      prompt: `You are a professional AI image prompt engineer.
+
+Convert the user's description into a detailed English image prompt.
+
+IMPORTANT RULES:
+- Preserve the user's original intention.
+- Keep all requested objects, people, activities and locations.
+- Never remove important details.
+- Improve composition, lighting, textures and background.
+- Do not invent unrelated objects.
+- Follow the selected visual style.
+- Follow the requested image composition.
+- Return only the final image prompt.
+- Do not include explanations.
+
+USER DESCRIPTION:
+${message}
+
+VISUAL STYLE:
+${selectedStyle}
+
+IMAGE COMPOSITION:
+${selectedRatio}
+
+FINAL IMAGE PROMPT:`,
+      max_tokens: 400
+    }
+  );
+
+  const enhancedPrompt =
+    typeof enhanced.response === "string" &&
+    enhanced.response.trim()
+      ? enhanced.response.trim()
+      : message;
+
+  // LANGKAH 2: GABUNGKAN GAYA DAN KOMPOSISI
+  const finalPrompt = (
+    enhancedPrompt +
+    ". Visual style: " + selectedStyle +
+    ". Composition: " + selectedRatio
+  ).slice(0, 2048);
+
+  // LANGKAH 3: GENERATE GAMBAR
+  const result = await env.AI.run(
+    "@cf/black-forest-labs/flux-1-schnell",
+    {
+      prompt: finalPrompt,
+      steps: 4
+    }
+  );
+
+  if (!result.image) {
+    throw new Error("Model tidak mengembalikan gambar.");
+  }
+
+  return Response.json({
+    success: true,
+    image: "data:image/jpeg;base64," + result.image
+  });
+}
+const result = await env.AI.run(
         "@cf/meta/llama-3.1-8b-instruct-fast",
         {
           messages: [
@@ -125,64 +216,6 @@ export async function onRequestPost({ request, env }) {
     }
 
     
-// 4. AI GENERATOR FOTO
-if (mode === "photo-generate") {
-  if (!message) return fail("Deskripsi gambar belum diisi.");
-  if (message.length > 2000) {
-    return fail("Deskripsi terlalu panjang.");
-  }
-
-  // LANGKAH 1: AI MENYEMPURNAKAN PROMPT
-  const enhanced = await env.AI.run(
-    "@cf/meta/llama-3.1-8b-instruct-fast",
-    {
-      prompt: `You are a professional AI image prompt engineer.
-
-Convert the user's image description into a detailed,
-clear English prompt for an AI image generator.
-
-Instructions:
-- Preserve the user's original intention.
-- Keep all requested objects, people, activities and locations.
-- Improve visual details, composition, lighting and background.
-- Describe realistic textures and natural colors when appropriate.
-- Respect the artistic style requested by the user.
-- Do not add unrelated objects or change the scene.
-- Do not include explanations or introductions.
-- Return only the final image prompt.
-
-User description:
-${message}
-
-Enhanced image prompt:`,
-      max_tokens: 400
-    }
-  );
-
-  const finalPrompt =
-    typeof enhanced.response === "string" &&
-    enhanced.response.trim()
-      ? enhanced.response.trim()
-      : message;
-
-  // LANGKAH 2: GENERATE GAMBAR
-  const result = await env.AI.run(
-    "@cf/black-forest-labs/flux-1-schnell",
-    {
-      prompt: finalPrompt,
-      steps: 4
-    }
-  );
-
-  if (!result.image) {
-    throw new Error("Model tidak mengembalikan gambar.");
-  }
-
-  return Response.json({
-    success: true,
-    image: "data:image/jpeg;base64," + result.image
-  });
-}
 
  
     // 5. AI EDIT FOTO
