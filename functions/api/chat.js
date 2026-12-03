@@ -15,7 +15,7 @@ export async function onRequestPost({ request, env }) {
     const fail = (error, status = 400) =>
       Response.json({ error }, { status });
 
-    // Validasi gambar yang diunggah
+    // VALIDASI GAMBAR
     function getImageBase64(value) {
       if (typeof value !== "string") return "";
 
@@ -24,7 +24,7 @@ export async function onRequestPost({ request, env }) {
         ""
       );
 
-      if (!cleaned || cleaned.length > 7_000_000) return "";
+      if (!cleaned || cleaned.length > 7000000) return "";
       if (!/^[A-Za-z0-9+/]+={0,2}$/.test(cleaned)) return "";
 
       return cleaned;
@@ -60,7 +60,9 @@ export async function onRequestPost({ request, env }) {
     // 2. AI PENULIS
     if (mode === "writer") {
       if (!message) return fail("Topik tulisan belum diisi.");
-      if (message.length > 3000) return fail("Topik terlalu panjang.");
+      if (message.length > 3000) {
+        return fail("Topik terlalu panjang.");
+      }
 
       const type = String(body.type || "Artikel").slice(0, 80);
 
@@ -76,7 +78,8 @@ export async function onRequestPost({ request, env }) {
             {
               role: "user",
               content:
-                "Buatkan " + type + " berdasarkan topik berikut:\n\n" + message
+                "Buatkan " + type +
+                " berdasarkan topik berikut:\n\n" + message
             }
           ]
         }
@@ -91,7 +94,9 @@ export async function onRequestPost({ request, env }) {
     // 3. AI PENERJEMAH
     if (mode === "translate") {
       if (!message) return fail("Teks belum diisi.");
-      if (message.length > 3000) return fail("Teks terlalu panjang.");
+      if (message.length > 3000) {
+        return fail("Teks terlalu panjang.");
+      }
 
       const from = String(body.from || "").slice(0, 50);
       const to = String(body.to || "").slice(0, 50);
@@ -100,98 +105,7 @@ export async function onRequestPost({ request, env }) {
         return fail("Bahasa asal dan tujuan tidak valid.");
       }
 
-      
-// 4. AI GENERATOR FOTO
-if (mode === "photo-generate") {
-  if (!message) return fail("Deskripsi gambar belum diisi.");
-  if (message.length > 2000) {
-    return fail("Deskripsi terlalu panjang.");
-  }
-
-  // Pilihan gaya gambar
-  const styles = {
-    realistic: "Photorealistic photography, realistic textures, natural colors",
-    cinematic: "Cinematic photography, dramatic lighting, film color grading",
-    anime: "High quality Japanese anime art style, beautiful detailed illustration",
-    "3d": "High quality 3D render, detailed 3D objects, realistic lighting",
-    illustration: "Beautiful digital illustration, detailed artistic composition"
-  };
-
-  // Pilihan komposisi gambar
-  const ratios = {
-    "1:1": "Square composition, centered subject, balanced framing",
-    "16:9": "Wide landscape composition, horizontal framing, cinematic scenery",
-    "9:16": "Vertical portrait composition, vertical framing, subject arranged vertically"
-  };
-
-  const selectedStyle = styles[body.style] || styles.realistic;
-  const selectedRatio = ratios[body.ratio] || ratios["1:1"];
-
-  // LANGKAH 1: AI MENYEMPURNAKAN PROMPT
-  const enhanced = await env.AI.run(
-    "@cf/meta/llama-3.1-8b-instruct-fast",
-    {
-      prompt: `You are a professional AI image prompt engineer.
-
-Convert the user's description into a detailed English image prompt.
-
-IMPORTANT RULES:
-- Preserve the user's original intention.
-- Keep all requested objects, people, activities and locations.
-- Never remove important details.
-- Improve composition, lighting, textures and background.
-- Do not invent unrelated objects.
-- Follow the selected visual style.
-- Follow the requested image composition.
-- Return only the final image prompt.
-- Do not include explanations.
-
-USER DESCRIPTION:
-${message}
-
-VISUAL STYLE:
-${selectedStyle}
-
-IMAGE COMPOSITION:
-${selectedRatio}
-
-FINAL IMAGE PROMPT:`,
-      max_tokens: 400
-    }
-  );
-
-  const enhancedPrompt =
-    typeof enhanced.response === "string" &&
-    enhanced.response.trim()
-      ? enhanced.response.trim()
-      : message;
-
-  // LANGKAH 2: GABUNGKAN GAYA DAN KOMPOSISI
-  const finalPrompt = (
-    enhancedPrompt +
-    ". Visual style: " + selectedStyle +
-    ". Composition: " + selectedRatio
-  ).slice(0, 2048);
-
-  // LANGKAH 3: GENERATE GAMBAR
-  const result = await env.AI.run(
-    "@cf/black-forest-labs/flux-1-schnell",
-    {
-      prompt: finalPrompt,
-      steps: 4
-    }
-  );
-
-  if (!result.image) {
-    throw new Error("Model tidak mengembalikan gambar.");
-  }
-
-  return Response.json({
-    success: true,
-    image: "data:image/jpeg;base64," + result.image
-  });
-}
-const result = await env.AI.run(
+      const result = await env.AI.run(
         "@cf/meta/llama-3.1-8b-instruct-fast",
         {
           messages: [
@@ -215,9 +129,109 @@ const result = await env.AI.run(
       });
     }
 
-    
+    // 4. AI GENERATOR FOTO
+    if (mode === "photo-generate") {
+      if (!message) {
+        return fail("Deskripsi gambar belum diisi.");
+      }
 
- 
+      if (message.length > 2000) {
+        return fail("Deskripsi terlalu panjang.");
+      }
+
+      // PILIHAN GAYA
+      const styles = {
+        realistic:
+          "Photorealistic photography, realistic textures, natural colors",
+        cinematic:
+          "Cinematic photography, dramatic lighting, film color grading",
+        anime:
+          "High quality Japanese anime art style, detailed illustration",
+        "3d":
+          "High quality 3D render, detailed 3D objects, realistic lighting",
+        illustration:
+          "Beautiful digital illustration, detailed artistic composition"
+      };
+
+      // PILIHAN KOMPOSISI
+      const ratios = {
+        "1:1":
+          "Square composition, centered subject, balanced framing",
+        "16:9":
+          "Wide landscape composition, horizontal framing, cinematic scenery",
+        "9:16":
+          "Vertical portrait composition, vertical framing, subject arranged vertically"
+      };
+
+      const selectedStyle =
+        styles[body.style] || styles.realistic;
+
+      const selectedRatio =
+        ratios[body.ratio] || ratios["1:1"];
+
+      // AI PROMPT ENHANCER
+      const enhanced = await env.AI.run(
+        "@cf/meta/llama-3.1-8b-instruct-fast",
+        {
+          prompt: `You are a professional AI image prompt engineer.
+
+Convert the user's description into a detailed English image prompt.
+
+RULES:
+- Preserve the user's original intention.
+- Keep all requested objects, people, activities and locations.
+- Never remove important details.
+- Improve composition, lighting, textures and background.
+- Do not invent unrelated objects.
+- Follow the selected visual style and composition.
+- Return only the final image prompt.
+- Do not include explanations.
+
+USER DESCRIPTION:
+${message}
+
+VISUAL STYLE:
+${selectedStyle}
+
+IMAGE COMPOSITION:
+${selectedRatio}
+
+FINAL IMAGE PROMPT:`,
+          max_tokens: 400
+        }
+      );
+
+      const enhancedPrompt =
+        typeof enhanced.response === "string" &&
+        enhanced.response.trim()
+          ? enhanced.response.trim()
+          : message;
+
+      const finalPrompt = (
+        enhancedPrompt +
+        ". Visual style: " + selectedStyle +
+        ". Composition: " + selectedRatio
+      ).slice(0, 2048);
+
+      // GENERATE GAMBAR
+      const result = await env.AI.run(
+        "@cf/black-forest-labs/flux-1-schnell",
+        {
+          prompt: finalPrompt,
+          steps: 4
+        }
+      );
+
+      if (!result.image) {
+        throw new Error("Model tidak mengembalikan gambar.");
+      }
+
+      return Response.json({
+        success: true,
+        image: "data:image/jpeg;base64," + result.image
+      });
+    }
+
     // 5. AI EDIT FOTO
     if (mode === "photo-edit") {
       const value = body.image;
@@ -234,7 +248,10 @@ const result = await env.AI.run(
         return fail("Format foto tidak valid atau terlalu besar.");
       }
 
-      if (!message) return fail("Instruksi edit foto belum diisi.");
+      if (!message) {
+        return fail("Instruksi edit foto belum diisi.");
+      }
+
       if (message.length > 1000) {
         return fail("Instruksi terlalu panjang.");
       }
@@ -246,7 +263,6 @@ const result = await env.AI.run(
         return fail("Data foto tidak valid.");
       }
 
-      // Ubah base64 menjadi gambar biner
       const binary = atob(base64);
       const bytes = new Uint8Array(binary.length);
 
@@ -254,7 +270,6 @@ const result = await env.AI.run(
         bytes[i] = binary.charCodeAt(i);
       }
 
-      // Siapkan format multipart Cloudflare
       const form = new FormData();
 
       form.append("prompt", message);
@@ -286,23 +301,24 @@ const result = await env.AI.run(
       });
     }
 
-
     // 6. AI ANALISIS FOTO
-    if (mode === "photo-analyze") {     
-      // Persetujuan lisensi Meta untuk model Vision
+    if (mode === "photo-analyze") {
+      // Persetujuan lisensi Meta
       await env.AI.run(
         "@cf/meta/llama-3.2-11b-vision-instruct",
         {
           prompt: "agree"
         }
       );
+
       const image = getImageBase64(body.image);
 
       if (!image) {
         return fail("Foto tidak valid atau ukurannya terlalu besar.");
       }
 
-      const question = message || "Jelaskan isi foto ini secara detail.";
+      const question =
+        message || "Jelaskan isi foto ini secara detail.";
 
       const result = await env.AI.run(
         "@cf/meta/llama-3.2-11b-vision-instruct",
@@ -323,6 +339,7 @@ const result = await env.AI.run(
     }
 
     return fail("Jenis layanan KIFO tidak dikenal.");
+
   } catch (error) {
     console.error("KIFO API Error:", error);
 
