@@ -147,27 +147,67 @@ export async function onRequestPost({ request, env }) {
       });
     }
 
+ 
     // 5. AI EDIT FOTO
     if (mode === "photo-edit") {
-      const image = getImageBase64(body.image);
+      const value = body.image;
 
-      if (!image) {
-        return fail("Foto tidak valid atau ukurannya terlalu besar.");
+      if (typeof value !== "string") {
+        return fail("Foto tidak valid.");
+      }
+
+      const match = value.match(
+        /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.*)$/s
+      );
+
+      if (!match || match[2].length > 7000000) {
+        return fail("Format foto tidak valid atau terlalu besar.");
       }
 
       if (!message) return fail("Instruksi edit foto belum diisi.");
-      if (message.length > 1000) return fail("Instruksi terlalu panjang.");
+      if (message.length > 1000) {
+        return fail("Instruksi terlalu panjang.");
+      }
+
+      const mimeType = match[1];
+      const base64 = match[2].replace(/\s/g, "");
+
+      if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) {
+        return fail("Data foto tidak valid.");
+      }
+
+      // Ubah base64 menjadi gambar biner
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+
+      // Siapkan format multipart Cloudflare
+      const form = new FormData();
+
+      form.append("prompt", message);
+      form.append(
+        "input_image_0",
+        new Blob([bytes], { type: mimeType }),
+        "foto-upload"
+      );
+
+      const serialized = new Response(form);
 
       const result = await env.AI.run(
         "@cf/black-forest-labs/flux-2-klein-4b",
         {
-          prompt: message,
-          image
+          multipart: {
+            body: serialized.body,
+            contentType: serialized.headers.get("content-type")
+          }
         }
       );
 
       if (!result.image) {
-        throw new Error("Model edit tidak mengembalikan gambar.");
+        throw new Error("Gambar hasil edit tidak tersedia.");
       }
 
       return Response.json({
@@ -175,6 +215,7 @@ export async function onRequestPost({ request, env }) {
         image: "data:image/jpeg;base64," + result.image
       });
     }
+
 
     // 6. AI ANALISIS FOTO
     if (mode === "photo-analyze") {
