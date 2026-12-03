@@ -1,13 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101323">
+
 <title>KIFO - AI Tools Platform</title>
-<meta name="description" content="KIFO adalah platform alat AI untuk membantu menulis, menerjemahkan, dan bekerja lebih mudah.">
+<meta name="description" content="KIFO adalah platform AI untuk membantu menulis, menerjemahkan, mencari ide, dan menjawab pertanyaan.">
+
 <style>
-:root {
+:root{
   --bg:#101323;
   --panel:#191e32;
   --panel2:#202741;
@@ -17,115 +20,319 @@
   --blue:#42b9ed;
   --border:#303750;
 }
+
 *{box-sizing:border-box}
+
 body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Arial,sans-serif;min-height:100vh;
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  min-height:100vh;
 }
+
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
+
+button:disabled{
+  opacity:.6;
+  cursor:wait;
+}
+
 header{
-  height:70px;padding:0 6%;display:flex;align-items:center;
-  justify-content:space-between;border-bottom:1px solid var(--border);
-  position:sticky;top:0;background:#101323ed;backdrop-filter:blur(12px);
+  min-height:70px;
+  padding:0 6%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  background:#101323ed;
+  backdrop-filter:blur(12px);
   z-index:10;
 }
-.logo{font-size:26px;font-weight:900;letter-spacing:2px}
-.logo span{color:var(--purple)}
-nav{display:flex;gap:22px;align-items:center}
-nav button{
-  border:0;background:none;color:var(--muted);font-size:14px;
+
+.logo{
+  font-size:26px;
+  font-weight:900;
+  letter-spacing:2px;
 }
-nav button:hover,nav button.active{color:white}
+
+.logo span{color:var(--purple)}
+
+nav{
+  display:flex;
+  gap:22px;
+  align-items:center;
+}
+
+nav button{
+  border:0;
+  background:none;
+  color:var(--muted);
+  font-size:14px;
+}
+
+nav button:hover,
+nav button.active{color:white}
+
 .pro-btn,.primary{
   background:linear-gradient(110deg,#7865f6,#4d9ef7);
-  color:white;border:0;border-radius:10px;padding:11px 18px;
+  color:white;
+  border:0;
+  border-radius:10px;
+  padding:12px 18px;
   font-weight:bold;
 }
-.menu-btn{display:none;background:none;color:white;border:0;font-size:25px}
-main{max-width:1150px;margin:auto;padding:35px 20px 70px}
-.hero{text-align:center;padding:55px 10px 35px}
-.tag{
-  display:inline-block;padding:8px 14px;border-radius:30px;
-  background:#292447;color:#c5baff;font-size:12px;
+
+.menu-btn{
+  display:none;
+  background:none;
+  color:white;
+  border:0;
+  font-size:25px;
 }
-h1{font-size:clamp(34px,6vw,58px);margin:20px 0 12px}
+
+main{
+  max-width:1150px;
+  margin:auto;
+  padding:35px 20px 70px;
+}
+
+.hero{
+  text-align:center;
+  padding:55px 10px 35px;
+}
+
+.tag{
+  display:inline-block;
+  padding:8px 14px;
+  border-radius:30px;
+  background:#292447;
+  color:#c5baff;
+  font-size:12px;
+}
+
+h1{
+  font-size:clamp(34px,6vw,58px);
+  margin:20px 0 12px;
+}
+
 .gradient{
   background:linear-gradient(90deg,#a58bff,#55c5f1);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
 }
-.hero p{color:var(--muted);line-height:1.7;max-width:600px;margin:0 auto}
+
+.hero p{
+  color:var(--muted);
+  line-height:1.7;
+  max-width:600px;
+  margin:0 auto;
+}
+
 .tools{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:16px;margin:35px 0;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+  margin:35px 0;
 }
+
 .tool{
-  text-align:left;background:var(--panel);border:1px solid var(--border);
-  padding:22px;border-radius:16px;color:white;transition:.2s;
+  text-align:left;
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:22px;
+  border-radius:16px;
+  color:white;
+  transition:.2s;
 }
-.tool:hover{border-color:var(--purple);transform:translateY(-3px)}
+
+.tool:hover{
+  border-color:var(--purple);
+  transform:translateY(-3px);
+}
+
 .tool .emoji{font-size:28px}
 .tool h3{margin:15px 0 8px}
-.tool p{font-size:13px;color:var(--muted);line-height:1.6}
+
+.tool p{
+  font-size:13px;
+  color:var(--muted);
+  line-height:1.6;
+}
+
 .workspace{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:18px;padding:24px;margin-top:30px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:24px;
+  margin-top:30px;
 }
+
 .workspace h2{margin-top:0}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+
+.tabs{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:22px;
+}
+
 .tab{
-  border:1px solid var(--border);background:var(--panel2);
-  color:var(--muted);padding:10px 15px;border-radius:9px;
+  border:1px solid var(--border);
+  background:var(--panel2);
+  color:var(--muted);
+  padding:10px 15px;
+  border-radius:9px;
 }
-.tab.active{background:#393064;color:white;border-color:var(--purple)}
+
+.tab.active{
+  background:#393064;
+  color:white;
+  border-color:var(--purple);
+}
+
 .field{margin:15px 0}
-label{display:block;font-size:13px;color:var(--muted);margin-bottom:9px}
-textarea, input, select{
-  width:100%;background:#11172a;border:1px solid var(--border);
-  color:white;border-radius:10px;padding:14px;outline:none;
+
+label{
+  display:block;
+  font-size:13px;
+  color:var(--muted);
+  margin-bottom:9px;
 }
-textarea{min-height:125px;resize:vertical;line-height:1.6}
-textarea:focus,input:focus,select:focus{border-color:var(--purple)}
-.action{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+textarea,input,select{
+  width:100%;
+  background:#11172a;
+  border:1px solid var(--border);
+  color:white;
+  border-radius:10px;
+  padding:14px;
+  outline:none;
+}
+
+textarea{
+  min-height:125px;
+  resize:vertical;
+  line-height:1.6;
+}
+
+textarea:focus,input:focus,select:focus{
+  border-color:var(--purple);
+}
+
+.action{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:14px;
+}
+
 .result{
-  background:#11172a;border:1px solid var(--border);
-  border-radius:12px;padding:16px;margin-top:20px;
-  min-height:65px;line-height:1.7;white-space:pre-wrap;
+  background:#11172a;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:16px;
+  margin-top:20px;
+  min-height:65px;
+  line-height:1.7;
+  white-space:pre-wrap;
   overflow-wrap:anywhere;
 }
+
 .result small{color:var(--muted)}
-.note{color:#f4c979;font-size:12px;line-height:1.6}
+
+.note{
+  color:#f4c979;
+  font-size:12px;
+  line-height:1.6;
+}
+
 .hidden{display:none!important}
+
 .chatbox{
-  height:260px;overflow-y:auto;background:#11172a;
-  border:1px solid var(--border);border-radius:12px;padding:15px;
+  height:320px;
+  overflow-y:auto;
+  background:#11172a;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:15px;
   margin-bottom:15px;
 }
-.message{padding:12px 14px;border-radius:12px;margin:8px 0;
-  max-width:90%;line-height:1.6;font-size:14px;white-space:pre-wrap}
+
+.message{
+  padding:12px 14px;
+  border-radius:12px;
+  margin:8px 0;
+  max-width:90%;
+  line-height:1.6;
+  font-size:14px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
 .bot{background:#252b43}
-.user{background:#41366e;margin-left:auto}
+.user{
+  background:#41366e;
+  margin-left:auto;
+}
+
 .pricing{
-  display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:25px
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:18px;
+  margin-top:25px;
 }
+
 .price-card{
-  border:1px solid var(--border);background:var(--panel);
-  border-radius:16px;padding:25px;
+  border:1px solid var(--border);
+  background:var(--panel);
+  border-radius:16px;
+  padding:25px;
 }
+
 .price-card.featured{border-color:var(--purple)}
-.price{font-size:32px;font-weight:bold;margin:15px 0}
-.price-card li{color:var(--muted);margin:12px 0;font-size:14px}
-footer{
-  border-top:1px solid var(--border);padding:28px 15px;
-  text-align:center;color:var(--muted);font-size:13px;line-height:1.8
+
+.price{
+  font-size:32px;
+  font-weight:bold;
+  margin:15px 0;
 }
+
+.price-card li{
+  color:var(--muted);
+  margin:12px 0;
+  font-size:14px;
+}
+
+footer{
+  border-top:1px solid var(--border);
+  padding:28px 15px;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.8;
+}
+
 @media(max-width:700px){
   header{padding:0 17px}
+
   nav{
-    display:none;position:absolute;top:70px;left:0;right:0;
-    background:#171c30;padding:20px;flex-direction:column;
-    align-items:stretch;border-bottom:1px solid var(--border)
+    display:none;
+    position:absolute;
+    top:70px;
+    left:0;
+    right:0;
+    background:#171c30;
+    padding:20px;
+    flex-direction:column;
+    align-items:stretch;
+    border-bottom:1px solid var(--border);
   }
+
   nav.open{display:flex}
   nav button{text-align:left;padding:8px}
   .menu-btn{display:block}
@@ -137,11 +344,14 @@ footer{
 }
 </style>
 </head>
+
 <body>
 
 <header>
   <div class="logo">KI<span>FO</span></div>
+
   <button class="menu-btn" onclick="toggleMenu()">☰</button>
+
   <nav id="nav">
     <button onclick="goHome()">Beranda</button>
     <button onclick="openTool('chat')">AI Chat</button>
@@ -149,58 +359,94 @@ footer{
     <button onclick="openTool('translate')">Penerjemah</button>
     <button onclick="goPricing()">Harga Pro</button>
   </nav>
+
   <button class="pro-btn" onclick="goPricing()">KIFO Pro ✦</button>
 </header>
 
 <main id="home">
+
   <section class="hero">
     <span class="tag">✦ YOUR AI PRODUCTIVITY PLATFORM</span>
-    <h1>Kerjakan Lebih Banyak<br><span class="gradient">Dengan Kecerdasan AI</span></h1>
-    <p>Satu tempat untuk membantu pekerjaan, menulis, mencari ide, dan menerjemahkan bahasa. Sederhana, cepat, dan mudah digunakan.</p>
+
+    <h1>
+      Kerjakan Lebih Banyak<br>
+      <span class="gradient">Dengan Kecerdasan AI</span>
+    </h1>
+
+    <p>
+      Satu tempat untuk membantu pekerjaan, menulis,
+      mencari ide, dan menerjemahkan bahasa.
+      Sederhana, cepat, dan mudah digunakan.
+    </p>
   </section>
 
   <section class="tools">
+
     <button class="tool" onclick="openTool('chat')">
       <div class="emoji">🤖</div>
       <h3>AI Chat</h3>
       <p>Tempat bertanya, mencari ide, dan mendapatkan bantuan.</p>
     </button>
+
     <button class="tool" onclick="openTool('writer')">
       <div class="emoji">✍️</div>
       <h3>AI Penulis</h3>
       <p>Bantu membuat artikel, deskripsi produk, dan konten.</p>
     </button>
+
     <button class="tool" onclick="openTool('translate')">
       <div class="emoji">🌍</div>
       <h3>AI Penerjemah</h3>
-      <p>Alat penerjemah untuk berbagai kebutuhan bahasa.</p>
+      <p>Terjemahkan teks ke berbagai bahasa.</p>
     </button>
+
   </section>
 
   <section class="workspace" id="workspace">
+
     <h2>Ruang Kerja KIFO</h2>
+
     <div class="tabs">
-      <button class="tab active" id="tab-chat" onclick="openTool('chat')">🤖 AI Chat</button>
-      <button class="tab" id="tab-writer" onclick="openTool('writer')">✍️ Penulis</button>
-      <button class="tab" id="tab-translate" onclick="openTool('translate')">🌍 Penerjemah</button>
+      <button class="tab active" id="tab-chat"
+        onclick="openTool('chat')">🤖 AI Chat</button>
+
+      <button class="tab" id="tab-writer"
+        onclick="openTool('writer')">✍️ Penulis</button>
+
+      <button class="tab" id="tab-translate"
+        onclick="openTool('translate')">🌍 Penerjemah</button>
     </div>
 
+    <!-- AI CHAT -->
     <div id="chat">
+
       <div class="chatbox" id="chatbox">
         <div class="message bot">Halo! Selamat datang di KIFO. 👋
 
-Saya adalah tampilan demo AI KIFO. Hubungkan API AI untuk mengaktifkan jawaban AI sungguhan.</div>
+Saya KIFO AI, siap membantu menjawab pertanyaan, mencari ide, dan membantu pekerjaanmu.
+
+Apa yang ingin kamu tanyakan hari ini?</div>
       </div>
+
       <div class="field">
         <label>Tulis pertanyaan kamu</label>
-        <textarea id="chatInput" placeholder="Contoh: Bantu saya membuat ide usaha kecil..."></textarea>
+        <textarea id="chatInput"
+          maxlength="3000"
+          placeholder="Contoh: Bantu saya membuat ide usaha kecil..."></textarea>
       </div>
-      <button class="primary" onclick="sendChat()">Kirim Pertanyaan ➜</button>
+
+      <button class="primary" id="chatButton" onclick="sendChat()">
+        Kirim Pertanyaan ➜
+      </button>
+
     </div>
 
+    <!-- AI PENULIS -->
     <div id="writer" class="hidden">
+
       <div class="field">
         <label>Jenis tulisan</label>
+
         <select id="writeType">
           <option>Artikel</option>
           <option>Deskripsi Produk</option>
@@ -209,72 +455,152 @@ Saya adalah tampilan demo AI KIFO. Hubungkan API AI untuk mengaktifkan jawaban A
           <option>Surat Resmi</option>
         </select>
       </div>
+
       <div class="field">
         <label>Topik tulisan</label>
-        <textarea id="writeInput" placeholder="Contoh: Manfaat menanam kopi di pekarangan..."></textarea>
+
+        <textarea id="writeInput"
+          maxlength="3000"
+          placeholder="Contoh: Manfaat menanam kopi di pekarangan..."></textarea>
       </div>
-      <button class="primary" onclick="writeDemo()">Buat Tulisan ✨</button>
-      <div class="result" id="writeResult"><small>Hasil tulisan akan tampil di sini.</small></div>
-      <button class="tab" onclick="copyResult('writeResult')">Salin Hasil</button>
+
+      <button class="primary" id="writeButton" onclick="writeAI()">
+        Buat Tulisan ✨
+      </button>
+
+      <div class="result" id="writeResult">
+        <small>Hasil tulisan akan tampil di sini.</small>
+      </div>
+
+      <button class="tab" onclick="copyResult('writeResult')">
+        Salin Hasil
+      </button>
+
     </div>
 
+    <!-- AI PENERJEMAH -->
     <div id="translate" class="hidden">
+
       <div class="field">
         <label>Bahasa asal</label>
+
         <select id="fromLang">
-          <option>Indonesia</option><option>Inggris</option>
+          <option>Indonesia</option>
+          <option>Inggris</option>
+          <option>Arab</option>
+          <option>Jepang</option>
+          <option>Korea</option>
+          <option>Mandarin</option>
+          <option>Prancis</option>
+          <option>Jerman</option>
+          <option>Spanyol</option>
         </select>
       </div>
+
       <div class="field">
         <label>Bahasa tujuan</label>
+
         <select id="toLang">
-          <option>Inggris</option><option>Indonesia</option>
+          <option>Inggris</option>
+          <option>Indonesia</option>
+          <option>Arab</option>
+          <option>Jepang</option>
+          <option>Korea</option>
+          <option>Mandarin</option>
+          <option>Prancis</option>
+          <option>Jerman</option>
+          <option>Spanyol</option>
         </select>
       </div>
+
       <div class="field">
         <label>Teks yang ingin diterjemahkan</label>
-        <textarea id="translateInput" placeholder="Masukkan teks di sini..."></textarea>
+
+        <textarea id="translateInput"
+          maxlength="3000"
+          placeholder="Masukkan teks di sini..."></textarea>
       </div>
-      <button class="primary" onclick="translateDemo()">Terjemahkan 🌍</button>
-      <div class="result" id="translateResult"><small>Hasil terjemahan akan tampil di sini.</small></div>
-      <button class="tab" onclick="copyResult('translateResult')">Salin Hasil</button>
+
+      <button class="primary" id="translateButton"
+        onclick="translateAI()">
+        Terjemahkan 🌍
+      </button>
+
+      <div class="result" id="translateResult">
+        <small>Hasil terjemahan akan tampil di sini.</small>
+      </div>
+
+      <button class="tab" onclick="copyResult('translateResult')">
+        Salin Hasil
+      </button>
+
     </div>
-    <p class="note">Versi demo: hasil AI dan terjemahan belum terhubung ke layanan AI eksternal. Jangan gunakan hasil contoh sebagai informasi terverifikasi.</p>
+
+    <p class="note">
+      KIFO menggunakan layanan AI Workers AI.
+      Ketersediaan dan jumlah penggunaan mengikuti kuota layanan Cloudflare.
+      Periksa kembali informasi penting yang dihasilkan AI.
+    </p>
+
   </section>
 
+  <!-- HARGA -->
   <section id="pricing" style="margin-top:65px">
+
     <div class="hero" style="padding:20px 0">
       <span class="tag">PILIH PAKET KAMU</span>
-      <h2 style="font-size:34px">Gratis untuk Memulai,<br><span class="gradient">Pro untuk Berkembang</span></h2>
-      <p>Mulai dari paket gratis. Tingkatkan ke Pro saat fitur premium sudah tersedia.</p>
+
+      <h2 style="font-size:34px">
+        Gratis untuk Memulai,<br>
+        <span class="gradient">Pro untuk Berkembang</span>
+      </h2>
+
+      <p>
+        Mulai dari paket gratis. Tingkatkan ke Pro
+        saat fitur premium sudah tersedia.
+      </p>
     </div>
+
     <div class="pricing">
+
       <div class="price-card">
         <span class="tag">FREE</span>
         <h2>Paket Gratis</h2>
         <div class="price">Rp0</div>
+
         <ul>
-          <li>✓ Akses tampilan AI Chat</li>
-          <li>✓ Alat penulis dasar</li>
-          <li>✓ Alat penerjemah</li>
+          <li>✓ Akses AI Chat</li>
+          <li>✓ AI Penulis</li>
+          <li>✓ AI Penerjemah</li>
           <li>✓ Tanpa biaya berlangganan</li>
         </ul>
-        <button class="tab" onclick="goHome()">Mulai Gratis</button>
+
+        <button class="tab" onclick="goHome()">
+          Mulai Gratis
+        </button>
       </div>
+
       <div class="price-card featured">
         <span class="tag">✦ PREMIUM</span>
         <h2>KIFO Pro</h2>
         <div class="price">Segera Hadir</div>
+
         <ul>
-          <li>✓ Akses model AI premium</li>
-          <li>✓ Batas penggunaan lebih tinggi</li>
+          <li>✓ Rencana akses model AI premium</li>
+          <li>✓ Rencana batas penggunaan lebih tinggi</li>
           <li>✓ Fitur produktivitas tambahan</li>
-          <li>✓ Pengalaman tanpa iklan (rencana)</li>
+          <li>✓ Rencana pengalaman tanpa iklan</li>
         </ul>
-        <button class="pro-btn" onclick="alert('KIFO Pro belum dibuka. Nantikan peluncurannya!')">Segera Hadir</button>
+
+        <button class="pro-btn"
+          onclick="alert('KIFO Pro belum dibuka. Nantikan peluncurannya!')">
+          Segera Hadir
+        </button>
       </div>
+
     </div>
   </section>
+
 </main>
 
 <footer>
@@ -283,76 +609,92 @@ Saya adalah tampilan demo AI KIFO. Hubungkan API AI untuk mengaktifkan jawaban A
   © 2026 KIFO. All rights reserved.
 </footer>
 
-
 <script>
+
+// NAVIGASI
 function toggleMenu(){
   document.getElementById('nav').classList.toggle('open');
 }
 
 function goHome(){
-  document.getElementById('home').scrollIntoView({behavior:'smooth'});
+  document.getElementById('home').scrollIntoView({
+    behavior:'smooth'
+  });
+
   document.getElementById('nav').classList.remove('open');
 }
 
 function goPricing(){
-  document.getElementById('pricing').scrollIntoView({behavior:'smooth'});
+  document.getElementById('pricing').scrollIntoView({
+    behavior:'smooth'
+  });
+
   document.getElementById('nav').classList.remove('open');
 }
 
 function openTool(name){
   ['chat','writer','translate'].forEach(id=>{
-    document.getElementById(id).classList.toggle('hidden',id!==name);
-    document.getElementById('tab-'+id).classList.toggle('active',id===name);
+    document.getElementById(id).classList.toggle(
+      'hidden',id!==name
+    );
+
+    document.getElementById('tab-'+id).classList.toggle(
+      'active',id===name
+    );
   });
 
-  document.getElementById('workspace').scrollIntoView({behavior:'smooth'});
+  document.getElementById('workspace').scrollIntoView({
+    behavior:'smooth'
+  });
+
   document.getElementById('nav').classList.remove('open');
 }
 
-// Fungsi utama untuk mengirim permintaan ke AI KIFO
-async function askKifo(payload, resultElement, button){
-  const originalText=button.textContent;
 
-  button.disabled=true;
-  button.textContent='KIFO sedang bekerja...';
-  resultElement.textContent='Mohon tunggu, AI sedang memproses permintaan kamu...';
+// KONEKSI BACKEND KIFO
+async function askKifo(payload){
+
+  const response=await fetch('/api/chat',{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json'
+    },
+    body:JSON.stringify(payload)
+  });
+
+  let data;
 
   try{
-    const response=await fetch('/api/chat',{
-      method:'POST',
-      headers:{
-        'Content-Type':'application/json'
-      },
-      body:JSON.stringify(payload)
-    });
-
-    const data=await response.json();
-
-    if(!response.ok){
-      throw new Error(data.error || 'Layanan AI mengalami kesalahan.');
-    }
-
-    resultElement.textContent=data.answer || 'AI tidak memberikan jawaban.';
-
+    data=await response.json();
   }catch(error){
-    resultElement.textContent='Maaf, terjadi kesalahan: '+error.message;
-  }finally{
-    button.disabled=false;
-    button.textContent=originalText;
+    throw new Error('Respons server tidak valid.');
   }
+
+  if(!response.ok){
+    throw new Error(data.error || 'Layanan AI mengalami kesalahan.');
+  }
+
+  return data.answer || 'AI tidak memberikan jawaban.';
 }
+
 
 // AI CHAT
 async function sendChat(){
+
   const input=document.getElementById('chatInput');
+  const button=document.getElementById('chatButton');
   const value=input.value.trim();
+  const box=document.getElementById('chatbox');
 
   if(!value){
     alert('Silakan tulis pertanyaan terlebih dahulu.');
     return;
   }
 
-  const box=document.getElementById('chatbox');
+  if(value.length>3000){
+    alert('Pesan maksimal 3000 karakter.');
+    return;
+  }
 
   const user=document.createElement('div');
   user.className='message user';
@@ -360,6 +702,7 @@ async function sendChat(){
   box.appendChild(user);
 
   input.value='';
+  button.disabled=true;
 
   const bot=document.createElement('div');
   bot.className='message bot';
@@ -369,61 +712,76 @@ async function sendChat(){
   box.scrollTop=box.scrollHeight;
 
   try{
-    const response=await fetch('/api/chat',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        mode:'chat',
-        message:value
-      })
+
+    const answer=await askKifo({
+      mode:'chat',
+      message:value
     });
 
-    const data=await response.json();
-
-    if(!response.ok){
-      throw new Error(data.error || 'AI belum bisa menjawab.');
-    }
-
-    bot.textContent=data.answer || 'Tidak ada jawaban dari AI.';
+    bot.textContent=answer;
 
   }catch(error){
-    bot.textContent='Maaf, terjadi kesalahan: '+error.message;
-  }
 
-  box.scrollTop=box.scrollHeight;
+    bot.textContent='Maaf, terjadi kesalahan: '+error.message;
+
+  }finally{
+
+    button.disabled=false;
+    box.scrollTop=box.scrollHeight;
+
+  }
 }
 
+
 // AI PENULIS
-async function writeDemo(){
+async function writeAI(){
+
   const topic=document.getElementById('writeInput').value.trim();
   const type=document.getElementById('writeType').value;
   const result=document.getElementById('writeResult');
-  const button=document.querySelector('#writer button.primary');
+  const button=document.getElementById('writeButton');
 
   if(!topic){
     alert('Masukkan topik tulisan terlebih dahulu.');
     return;
   }
 
-  if(topic.length>3000){
-    alert('Topik maksimal 3000 karakter.');
-    return;
-  }
+  button.disabled=true;
+  button.textContent='Sedang membuat tulisan...';
+  result.textContent='KIFO sedang menulis. Mohon tunggu...';
 
-  await askKifo({
-    mode:'writer',
-    type:type,
-    message:topic
-  },result,button);
+  try{
+
+    const answer=await askKifo({
+      mode:'writer',
+      type:type,
+      message:topic
+    });
+
+    result.textContent=answer;
+
+  }catch(error){
+
+    result.textContent='Maaf, terjadi kesalahan: '+error.message;
+
+  }finally{
+
+    button.disabled=false;
+    button.textContent='Buat Tulisan ✨';
+
+  }
 }
 
+
 // AI PENERJEMAH
-async function translateDemo(){
+async function translateAI(){
+
   const value=document.getElementById('translateInput').value.trim();
   const from=document.getElementById('fromLang').value;
   const to=document.getElementById('toLang').value;
+
   const result=document.getElementById('translateResult');
-  const button=document.querySelector('#translate button.primary');
+  const button=document.getElementById('translateButton');
 
   if(!value){
     alert('Masukkan teks yang ingin diterjemahkan.');
@@ -431,43 +789,66 @@ async function translateDemo(){
   }
 
   if(from===to){
-    alert('Pilih bahasa asal dan bahasa tujuan yang berbeda.');
+    alert('Bahasa asal dan tujuan harus berbeda.');
     return;
   }
 
-  if(value.length>3000){
-    alert('Teks maksimal 3000 karakter.');
-    return;
-  }
+  button.disabled=true;
+  button.textContent='Sedang menerjemahkan...';
+  result.textContent='KIFO sedang menerjemahkan. Mohon tunggu...';
 
-  await askKifo({
-    mode:'translate',
-    from:from,
-    to:to,
-    message:value
-  },result,button);
+  try{
+
+    const answer=await askKifo({
+      mode:'translate',
+      from:from,
+      to:to,
+      message:value
+    });
+
+    result.textContent=answer;
+
+  }catch(error){
+
+    result.textContent='Maaf, terjadi kesalahan: '+error.message;
+
+  }finally{
+
+    button.disabled=false;
+    button.textContent='Terjemahkan 🌍';
+
+  }
 }
+
 
 // SALIN HASIL
 async function copyResult(id){
+
   const element=document.getElementById(id);
   const text=element.innerText.trim();
 
-  if(!text || text.includes('Hasil tulisan akan tampil') ||
-     text.includes('Hasil terjemahan akan tampil')){
+  if(
+    !text ||
+    text.includes('Hasil tulisan akan tampil') ||
+    text.includes('Hasil terjemahan akan tampil')
+  ){
     alert('Belum ada hasil untuk disalin.');
     return;
   }
 
   try{
+
     await navigator.clipboard.writeText(text);
     alert('Berhasil disalin!');
+
   }catch(error){
+
     alert('Gagal menyalin. Tekan lama teks hasil, lalu pilih Salin.');
+
   }
 }
+
 </script>
 
 </body>
 </html>
- 
