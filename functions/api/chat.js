@@ -9,104 +9,209 @@ export async function onRequestPost({ request, env }) {
     }
 
     const body = await request.json();
-
     const mode = String(body.mode || "chat").trim();
     const message = String(body.message || "").trim();
 
-    if (!message) {
-      return Response.json(
-        { error: "Pesan tidak boleh kosong." },
-        { status: 400 }
+    const fail = (error, status = 400) =>
+      Response.json({ error }, { status });
+
+    // Validasi gambar yang diunggah
+    function getImageBase64(value) {
+      if (typeof value !== "string") return "";
+
+      const cleaned = value.replace(
+        /^data:image\/[a-zA-Z0-9.+-]+;base64,/,
+        ""
       );
+
+      if (!cleaned || cleaned.length > 7_000_000) return "";
+      if (!/^[A-Za-z0-9+/]+={0,2}$/.test(cleaned)) return "";
+
+      return cleaned;
     }
 
-    if (message.length > 3000) {
-      return Response.json(
-        { error: "Pesan maksimal 3000 karakter." },
-        { status: 400 }
-      );
-    }
-
-    let systemPrompt = "";
-    let userPrompt = message;
-
+    // 1. AI CHAT
     if (mode === "chat") {
-      systemPrompt =
-        "Kamu adalah KIFO AI, asisten pintar yang ramah, " +
-        "membantu, informatif, dan menjawab dalam bahasa Indonesia. " +
-        "Berikan jawaban jelas, akurat, dan mudah dipahami. " +
-        "Jika tidak mengetahui sesuatu, katakan dengan jujur.";
+      if (!message) return fail("Pesan tidak boleh kosong.");
+      if (message.length > 3000) {
+        return fail("Pesan maksimal 3000 karakter.");
+      }
+
+      const result = await env.AI.run(
+        "@cf/meta/llama-3.1-8b-instruct-fast",
+        {
+          messages: [
+            {
+              role: "system",
+              content:
+                "Kamu adalah KIFO AI, asisten pintar yang ramah, informatif, dan menjawab dalam bahasa Indonesia. Berikan jawaban jelas dan mudah dipahami. Jika tidak tahu, katakan dengan jujur."
+            },
+            { role: "user", content: message }
+          ]
+        }
+      );
+
+      return Response.json({
+        success: true,
+        answer: result.response || "Maaf, AI belum memberikan jawaban."
+      });
     }
 
-    else if (mode === "writer") {
+    // 2. AI PENULIS
+    if (mode === "writer") {
+      if (!message) return fail("Topik tulisan belum diisi.");
+      if (message.length > 3000) return fail("Topik terlalu panjang.");
+
       const type = String(body.type || "Artikel").slice(0, 80);
 
-      systemPrompt =
-        "Kamu adalah KIFO AI Penulis profesional. " +
-        "Buat tulisan berkualitas dalam bahasa Indonesia berdasarkan " +
-        "topik yang diberikan. Jenis tulisan: " + type + ". " +
-        "Gunakan judul yang menarik, susunan rapi, dan bahasa alami. " +
-        "Sesuaikan panjang tulisan dengan kebutuhan. " +
-        "Jangan mengarang data atau fakta yang tidak diketahui.";
+      const result = await env.AI.run(
+        "@cf/meta/llama-3.1-8b-instruct-fast",
+        {
+          messages: [
+            {
+              role: "system",
+              content:
+                "Kamu adalah penulis profesional KIFO AI. Buat tulisan berkualitas dalam bahasa Indonesia. Gunakan judul menarik, susunan rapi, dan bahasa alami. Jangan mengarang fakta."
+            },
+            {
+              role: "user",
+              content:
+                "Buatkan " + type + " berdasarkan topik berikut:\n\n" + message
+            }
+          ]
+        }
+      );
 
-      userPrompt =
-        "Buatkan " + type + " berdasarkan topik berikut:\n\n" + message;
+      return Response.json({
+        success: true,
+        answer: result.response || "Tulisan belum berhasil dibuat."
+      });
     }
 
-    else if (mode === "translate") {
+    // 3. AI PENERJEMAH
+    if (mode === "translate") {
+      if (!message) return fail("Teks belum diisi.");
+      if (message.length > 3000) return fail("Teks terlalu panjang.");
+
       const from = String(body.from || "").slice(0, 50);
       const to = String(body.to || "").slice(0, 50);
 
       if (!from || !to || from === to) {
-        return Response.json(
-          { error: "Bahasa asal dan tujuan tidak valid." },
-          { status: 400 }
-        );
+        return fail("Bahasa asal dan tujuan tidak valid.");
       }
 
-      systemPrompt =
-        "Kamu adalah penerjemah profesional KIFO AI. " +
-        "Terjemahkan teks dari bahasa " + from +
-        " ke bahasa " + to + ". " +
-        "Pertahankan makna, konteks, dan gaya bahasa asli. " +
-        "Jangan menambahkan penjelasan yang tidak diminta. " +
-        "Berikan hasil terjemahan saja.";
-
-      userPrompt = message;
-    }
-
-    else {
-      return Response.json(
-        { error: "Jenis layanan tidak dikenal." },
-        { status: 400 }
+      const result = await env.AI.run(
+        "@cf/meta/llama-3.1-8b-instruct-fast",
+        {
+          messages: [
+            {
+              role: "system",
+              content:
+                "Kamu adalah penerjemah profesional. Terjemahkan dari bahasa " +
+                from +
+                " ke bahasa " +
+                to +
+                ". Pertahankan makna asli dan berikan hasil terjemahan saja."
+            },
+            { role: "user", content: message }
+          ]
+        }
       );
+
+      return Response.json({
+        success: true,
+        answer: result.response || "Terjemahan belum berhasil."
+      });
     }
 
-    const result = await env.AI.run(
-      "@cf/meta/llama-3.1-8b-instruct-fast",
-      {
-        messages: [
-          {
-            role: "system",
-            content: systemPrompt
-          },
-          {
-            role: "user",
-            content: userPrompt
-          }
-        ]
+    // 4. AI GENERATOR FOTO
+    if (mode === "photo-generate") {
+      if (!message) return fail("Deskripsi gambar belum diisi.");
+      if (message.length > 2000) return fail("Deskripsi terlalu panjang.");
+
+      const result = await env.AI.run(
+        "@cf/black-forest-labs/flux-1-schnell",
+        {
+          prompt: message,
+          steps: 4
+        }
+      );
+
+      if (!result.image) {
+        throw new Error("Model tidak mengembalikan gambar.");
       }
-    );
 
-    return Response.json({
-      success: true,
-      answer: result.response || "Maaf, AI belum memberikan jawaban."
-    });
+      return Response.json({
+        success: true,
+        image: "data:image/jpeg;base64," + result.image
+      });
+    }
 
+    // 5. AI EDIT FOTO
+    if (mode === "photo-edit") {
+      const image = getImageBase64(body.image);
+
+      if (!image) {
+        return fail("Foto tidak valid atau ukurannya terlalu besar.");
+      }
+
+      if (!message) return fail("Instruksi edit foto belum diisi.");
+      if (message.length > 1000) return fail("Instruksi terlalu panjang.");
+
+      const result = await env.AI.run(
+        "@cf/black-forest-labs/flux-2-klein-4b",
+        {
+          prompt: message,
+          image
+        }
+      );
+
+      if (!result.image) {
+        throw new Error("Model edit tidak mengembalikan gambar.");
+      }
+
+      return Response.json({
+        success: true,
+        image: "data:image/jpeg;base64," + result.image
+      });
+    }
+
+    // 6. AI ANALISIS FOTO
+    if (mode === "photo-analyze") {
+      const image = getImageBase64(body.image);
+
+      if (!image) {
+        return fail("Foto tidak valid atau ukurannya terlalu besar.");
+      }
+
+      const question = message || "Jelaskan isi foto ini secara detail.";
+
+      const result = await env.AI.run(
+        "@cf/meta/llama-3.2-11b-vision-instruct",
+        {
+          prompt: question,
+          image,
+          max_tokens: 700
+        }
+      );
+
+      return Response.json({
+        success: true,
+        answer:
+          result.response ||
+          result.description ||
+          "Foto belum berhasil dianalisis."
+      });
+    }
+
+    return fail("Jenis layanan KIFO tidak dikenal.");
   } catch (error) {
+    console.error("KIFO API Error:", error);
+
     return Response.json(
       {
-        error: "Terjadi kesalahan pada layanan AI. Silakan coba lagi."
+        error:
+          "Layanan AI mengalami kendala. Periksa model, format foto, dan kuota Cloudflare."
       },
       { status: 500 }
     );
