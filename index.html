@@ -283,27 +283,66 @@ Saya adalah tampilan demo AI KIFO. Hubungkan API AI untuk mengaktifkan jawaban A
   © 2026 KIFO. All rights reserved.
 </footer>
 
+
 <script>
 function toggleMenu(){
   document.getElementById('nav').classList.toggle('open');
 }
+
 function goHome(){
   document.getElementById('home').scrollIntoView({behavior:'smooth'});
   document.getElementById('nav').classList.remove('open');
 }
+
 function goPricing(){
   document.getElementById('pricing').scrollIntoView({behavior:'smooth'});
   document.getElementById('nav').classList.remove('open');
 }
+
 function openTool(name){
   ['chat','writer','translate'].forEach(id=>{
     document.getElementById(id).classList.toggle('hidden',id!==name);
     document.getElementById('tab-'+id).classList.toggle('active',id===name);
   });
+
   document.getElementById('workspace').scrollIntoView({behavior:'smooth'});
   document.getElementById('nav').classList.remove('open');
 }
 
+// Fungsi utama untuk mengirim permintaan ke AI KIFO
+async function askKifo(payload, resultElement, button){
+  const originalText=button.textContent;
+
+  button.disabled=true;
+  button.textContent='KIFO sedang bekerja...';
+  resultElement.textContent='Mohon tunggu, AI sedang memproses permintaan kamu...';
+
+  try{
+    const response=await fetch('/api/chat',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json'
+      },
+      body:JSON.stringify(payload)
+    });
+
+    const data=await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error || 'Layanan AI mengalami kesalahan.');
+    }
+
+    resultElement.textContent=data.answer || 'AI tidak memberikan jawaban.';
+
+  }catch(error){
+    resultElement.textContent='Maaf, terjadi kesalahan: '+error.message;
+  }finally{
+    button.disabled=false;
+    button.textContent=originalText;
+  }
+}
+
+// AI CHAT
 async function sendChat(){
   const input=document.getElementById('chatInput');
   const value=input.value.trim();
@@ -332,10 +371,9 @@ async function sendChat(){
   try{
     const response=await fetch('/api/chat',{
       method:'POST',
-      headers:{
-        'Content-Type':'application/json'
-      },
+      headers:{'Content-Type':'application/json'},
       body:JSON.stringify({
+        mode:'chat',
         message:value
       })
     });
@@ -355,34 +393,81 @@ async function sendChat(){
   box.scrollTop=box.scrollHeight;
 }
 
-function writeDemo(){
+// AI PENULIS
+async function writeDemo(){
   const topic=document.getElementById('writeInput').value.trim();
   const type=document.getElementById('writeType').value;
-  if(!topic){alert('Masukkan topik tulisan terlebih dahulu.');return;}
-  document.getElementById('writeResult').textContent=
-    'CONTOH DRAF '+type.toUpperCase()+'\n\nTopik: '+topic+
-    '\n\nTulisan ini merupakan kerangka awal untuk dikembangkan. Tambahkan informasi, fakta, contoh, dan penjelasan yang sesuai dengan topik tersebut agar menjadi tulisan yang lengkap dan bermanfaat.\n\nCatatan: Hubungkan API AI untuk menghasilkan tulisan otomatis.';
+  const result=document.getElementById('writeResult');
+  const button=document.querySelector('#writer button.primary');
+
+  if(!topic){
+    alert('Masukkan topik tulisan terlebih dahulu.');
+    return;
+  }
+
+  if(topic.length>3000){
+    alert('Topik maksimal 3000 karakter.');
+    return;
+  }
+
+  await askKifo({
+    mode:'writer',
+    type:type,
+    message:topic
+  },result,button);
 }
-function translateDemo(){
+
+// AI PENERJEMAH
+async function translateDemo(){
   const value=document.getElementById('translateInput').value.trim();
   const from=document.getElementById('fromLang').value;
   const to=document.getElementById('toLang').value;
-  if(!value){alert('Masukkan teks terlebih dahulu.');return;}
-  document.getElementById('translateResult').textContent=
-    'Teks sumber ('+from+'):\n'+value+
-    '\n\nTerjemahan otomatis belum tersedia pada versi demo. Hubungkan API penerjemah atau AI untuk mengaktifkan fitur ini.';
+  const result=document.getElementById('translateResult');
+  const button=document.querySelector('#translate button.primary');
+
+  if(!value){
+    alert('Masukkan teks yang ingin diterjemahkan.');
+    return;
+  }
+
+  if(from===to){
+    alert('Pilih bahasa asal dan bahasa tujuan yang berbeda.');
+    return;
+  }
+
+  if(value.length>3000){
+    alert('Teks maksimal 3000 karakter.');
+    return;
+  }
+
+  await askKifo({
+    mode:'translate',
+    from:from,
+    to:to,
+    message:value
+  },result,button);
 }
-function copyResult(id){
-  const text=document.getElementById(id).innerText;
-  if(!text){alert('Belum ada hasil untuk disalin.');return;}
-  if(navigator.clipboard && window.isSecureContext){
-    navigator.clipboard.writeText(text).then(()=>alert('Berhasil disalin!'))
-    .catch(()=>alert('Gagal menyalin. Silakan salin secara manual.'));
-  }else{
-    alert('Tekan lama teks hasil, lalu pilih Salin.');
+
+// SALIN HASIL
+async function copyResult(id){
+  const element=document.getElementById(id);
+  const text=element.innerText.trim();
+
+  if(!text || text.includes('Hasil tulisan akan tampil') ||
+     text.includes('Hasil terjemahan akan tampil')){
+    alert('Belum ada hasil untuk disalin.');
+    return;
+  }
+
+  try{
+    await navigator.clipboard.writeText(text);
+    alert('Berhasil disalin!');
+  }catch(error){
+    alert('Gagal menyalin. Tekan lama teks hasil, lalu pilih Salin.');
   }
 }
 </script>
+
 </body>
 </html>
  
