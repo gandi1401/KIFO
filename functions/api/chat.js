@@ -139,19 +139,40 @@ export async function onRequestPost({ request, env }) {
         return fail("Deskripsi terlalu panjang.");
       }
 
+      
       // PILIHAN GAYA
       const styles = {
         realistic:
-          "Photorealistic photography, realistic textures, natural colors",
+          "Photorealistic professional photography, realistic textures, natural colors, accurate details",
+
         cinematic:
-          "Cinematic photography, dramatic lighting, film color grading",
+          "Cinematic visual style, dramatic lighting, atmospheric depth, professional film color grading",
+
         anime:
-          "High quality Japanese anime art style, detailed illustration",
+          "High quality Japanese 2D anime illustration, expressive anime characters, detailed anime backgrounds",
+
+        donghua:
+          "High quality Chinese 3D Donghua animation style, elegant Chinese anime character design, beautiful 3D rendered characters, expressive faces, detailed flowing hair, intricate traditional Chinese clothing, cinematic lighting, sophisticated 3D animation aesthetics, rich colors",
+
+        anime3d:
+          "High quality 3D anime animation style, stylized 3D characters, expressive faces, detailed materials, beautiful cinematic lighting",
+
+        xianxia:
+          "Chinese Xianxia fantasy 3D Donghua style, immortal cultivators, ancient Chinese fantasy architecture, mystical mountains, flowing robes, magical atmosphere, cinematic fantasy lighting",
+
+        wuxia:
+          "Chinese Wuxia 3D animation style, martial arts heroes, traditional Chinese ancient world, elegant swordsmanship atmosphere, detailed traditional costumes, cinematic action composition",
+
+        cute3d:
+          "Adorable high quality 3D anime style, cute expressive characters, soft lighting, charming proportions, colorful detailed environments",
+
         "3d":
-          "High quality 3D render, detailed 3D objects, realistic lighting",
+          "High quality professional 3D render, detailed 3D objects, realistic materials, global illumination",
+
         illustration:
-          "Beautiful digital illustration, detailed artistic composition"
+          "Beautiful professional digital illustration, detailed artistic composition, rich colors, refined artwork"
       };
+
 
       // PILIHAN KOMPOSISI
       const ratios = {
