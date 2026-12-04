@@ -33,6 +33,7 @@ export async function onRequestPost({ request, env }) {
     // 1. AI CHAT
     if (mode === "chat") {
       if (!message) return fail("Pesan tidak boleh kosong.");
+
       if (message.length > 3000) {
         return fail("Pesan maksimal 3000 karakter.");
       }
@@ -60,6 +61,7 @@ export async function onRequestPost({ request, env }) {
     // 2. AI PENULIS
     if (mode === "writer") {
       if (!message) return fail("Topik tulisan belum diisi.");
+
       if (message.length > 3000) {
         return fail("Topik terlalu panjang.");
       }
@@ -94,6 +96,7 @@ export async function onRequestPost({ request, env }) {
     // 3. AI PENERJEMAH
     if (mode === "translate") {
       if (!message) return fail("Teks belum diisi.");
+
       if (message.length > 3000) {
         return fail("Teks terlalu panjang.");
       }
@@ -129,7 +132,7 @@ export async function onRequestPost({ request, env }) {
       });
     }
 
-    // 4. AI GENERATOR FOTO
+    // 4. AI GENERATOR FOTO - HEMAT KUOTA
     if (mode === "photo-generate") {
       if (!message) {
         return fail("Deskripsi gambar belum diisi.");
@@ -175,19 +178,22 @@ export async function onRequestPost({ request, env }) {
       // PILIHAN KOMPOSISI
       const ratios = {
         "1:1": {
-          description: "Square composition, centered subject, balanced framing",
+          description:
+            "Square composition, centered subject, balanced framing",
           width: 1024,
           height: 1024
         },
 
         "16:9": {
-          description: "Wide landscape composition, horizontal cinematic framing",
+          description:
+            "Wide landscape composition, horizontal cinematic framing",
           width: 1280,
           height: 720
         },
 
         "9:16": {
-          description: "Vertical portrait composition, vertical framing",
+          description:
+            "Vertical portrait composition, vertical framing",
           width: 720,
           height: 1280
         }
@@ -199,118 +205,36 @@ export async function onRequestPost({ request, env }) {
       const ratioKey = String(body.ratio || "1:1");
       const selectedRatio = ratios[ratioKey] || ratios["1:1"];
 
-      // DETEKSI GAYA DONGHUA
+      // ATURAN KHUSUS DONGHUA
       const isDonghua = [
         "donghua",
         "xianxia",
         "wuxia"
       ].includes(styleKey);
 
-      // ATURAN PROMPT
-      const specialRules = isDonghua
-        ? `
-SPECIAL CHINESE 3D DONGHUA RULES:
-- The result must look like a frame from a high-budget Chinese 3D Donghua animated film.
-- Characters must look like stylized Chinese 3D anime characters, NOT real human actors.
-- Beautiful refined Chinese anime facial features, elegant eyes, smooth polished 3D skin and harmonious facial proportions.
-- Detailed long flowing hair with carefully rendered individual strands.
-- Elaborate traditional Chinese fantasy clothing, layered silk robes, embroidery and intricate ornaments.
-- Sophisticated high-quality 3D character modeling and polished animation-film rendering.
-- Cinematic fantasy lighting, beautiful atmospheric depth and detailed Chinese fantasy environments.
-- Preserve the requested character, objects, actions and setting.
-- Avoid photorealistic photography, live-action actors, western cartoon designs and generic plastic-looking 3D models.
-`
-        : `
-GENERAL VISUAL RULES:
-- Preserve the user's original description and intention.
-- Keep every requested object, person, animal, activity and location.
-- Improve composition, lighting, depth, textures and atmosphere.
-- Respect the selected visual style.
-`;
+      const donghuaRules = [
+        "Stylized Chinese 3D anime characters, not real human actors",
+        "Elegant Chinese anime facial features and expressive eyes",
+        "Detailed flowing hair and elaborate traditional Chinese fantasy clothing",
+        "Layered silk robes with intricate ornaments and embroidery",
+        "Polished cinematic 3D animation rendering",
+        "Beautiful fantasy atmosphere and cinematic lighting"
+      ].join(", ");
 
-      // AI PROMPT ENHANCER
-      const enhanced = await env.AI.run(
-        "@cf/meta/llama-3.1-8b-instruct-fast",
-        {
-          prompt: `You are a professional AI image prompt engineer.
+      // MEMBUAT PROMPT TANPA AI PROMPT ENHANCER
+      const finalPrompt = [
+        message,
+        selectedStyle,
+        selectedRatio.description,
+        isDonghua ? donghuaRules : "",
+        "High quality detailed composition, preserve the requested subject and objects, no unwanted text, no watermark"
+      ]
+        .filter(Boolean)
+        .join(". ")
+        .slice(0, 2500);
 
-Transform the user's description into a detailed professional English image-generation prompt.
-
-STRICT RULES:
-${specialRules}
-
-- Never remove or replace important requested details.
-- Never invent unrelated objects, people or scenery.
-- Respect the requested image composition and aspect ratio.
-- Do not add text, logos or watermarks unless explicitly requested.
-- Return ONLY the final English image prompt.
-- Do not include explanations, headings or quotation marks.
-
-USER DESCRIPTION:
-${message}
-
-VISUAL STYLE:
-${selectedStyle}
-
-IMAGE COMPOSITION:
-${selectedRatio.description}
-
-FINAL IMAGE PROMPT:`,
-          max_tokens: 512
-        }
-      );
-
-      const enhancedPrompt =
-        typeof enhanced.response === "string" &&
-        enhanced.response.trim()
-          ? enhanced.response.trim()
-          : message;
-
-      const donghuaPrefix = isDonghua
-        ? "High-end Chinese 3D Donghua animated feature film, stylized Chinese anime character design, sophisticated polished 3D animation rendering, "
-        : "";
-
-      const finalPrompt = (
-        donghuaPrefix +
-        enhancedPrompt +
-        ". Visual style: " + selectedStyle +
-        ". Composition: " + selectedRatio.description
-      ).slice(0, 3000);
-
-      let result;
-
-      // GENERATOR DONGHUA: FLUX.2 KLEIN 9B
-      if (isDonghua) {
-        const form = new FormData();
-
-        form.append("prompt", finalPrompt);
-        form.append("width", String(selectedRatio.width));
-        form.append("height", String(selectedRatio.height));
-
-        const serialized = new Response(form);
-
-        result = await env.AI.run(
-          "@cf/black-forest-labs/flux-2-klein-9b",
-          {
-            multipart: {
-              body: serialized.body,
-              contentType: serialized.headers.get("content-type")
-            }
-          }
-        );
-
-        if (!result.image) {
-          throw new Error("Model FLUX.2 Klein 9B tidak mengembalikan gambar.");
-        }
-
-        return Response.json({
-          success: true,
-          image: "data:image/png;base64," + result.image
-        });
-      }
-
-      // GAYA LAIN TETAP MENGGUNAKAN FLUX SCHNELL
-      result = await env.AI.run(
+      // SATU MODEL GAMBAR UNTUK SEMUA GAYA
+      const result = await env.AI.run(
         "@cf/black-forest-labs/flux-1-schnell",
         {
           prompt: finalPrompt,
@@ -319,7 +243,9 @@ FINAL IMAGE PROMPT:`,
       );
 
       if (!result.image) {
-        throw new Error("Model FLUX Schnell tidak mengembalikan gambar.");
+        throw new Error(
+          "Model FLUX Schnell tidak mengembalikan gambar."
+        );
       }
 
       return Response.json({
@@ -369,6 +295,7 @@ FINAL IMAGE PROMPT:`,
       const form = new FormData();
 
       form.append("prompt", message);
+
       form.append(
         "input_image_0",
         new Blob([bytes], { type: mimeType }),
@@ -399,17 +326,12 @@ FINAL IMAGE PROMPT:`,
 
     // 6. AI ANALISIS FOTO
     if (mode === "photo-analyze") {
-      await env.AI.run(
-        "@cf/meta/llama-3.2-11b-vision-instruct",
-        {
-          prompt: "agree"
-        }
-      );
-
       const image = getImageBase64(body.image);
 
       if (!image) {
-        return fail("Foto tidak valid atau ukurannya terlalu besar.");
+        return fail(
+          "Foto tidak valid atau ukurannya terlalu besar."
+        );
       }
 
       const question =
@@ -435,7 +357,7 @@ FINAL IMAGE PROMPT:`,
 
     return fail("Jenis layanan KIFO tidak dikenal.");
 
-    } catch (error) {
+  } catch (error) {
     console.error("KIFO API Error:", error);
 
     const detail = error instanceof Error
