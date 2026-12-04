@@ -435,15 +435,16 @@ FINAL IMAGE PROMPT:`,
 
     return fail("Jenis layanan KIFO tidak dikenal.");
 
-  } catch (error) {
+    } catch (error) {
     console.error("KIFO API Error:", error);
+
+    const detail = error instanceof Error
+      ? error.message
+      : String(error);
 
     return Response.json(
       {
-        error: "Gagal menjalankan AI.",
-        details: error instanceof Error
-          ? error.message
-          : String(error)
+        error: "Gagal menjalankan AI: " + detail
       },
       { status: 500 }
     );
