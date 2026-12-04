@@ -426,15 +426,16 @@ FINAL IMAGE PROMPT:`,
 
     return fail("Jenis layanan KIFO tidak dikenal.");
 
-  } catch (error) {
+    } catch (error) {
     console.error("KIFO API Error:", error);
 
     return Response.json(
       {
-        error:
-          "Layanan AI mengalami kendala. Periksa ketersediaan model, format foto, dan kuota Cloudflare."
+        error: "Gagal menjalankan AI.",
+        details: error instanceof Error
+          ? error.message
+          : String(error)
       },
       { status: 500 }
     );
   }
-}
