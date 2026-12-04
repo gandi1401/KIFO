@@ -200,6 +200,14 @@ export async function onRequestPost({ request, env }) {
 Your task is to transform the user's description into a highly detailed, professional English image-generation prompt.
 
 STRICT RULES:
+- For Chinese 3D Donghua, strictly use the visual style of high-budget Chinese 3D animated fantasy films.
+- Create beautiful stylized 3D Chinese anime characters, not realistic human beings.
+- Use refined anime facial features, smooth porcelain-like 3D skin, expressive eyes, elegant eyebrows and beautiful character designs.
+- Create detailed flowing hair with individual strands and realistic 3D hair movement.
+- Use elaborate traditional Chinese fantasy costumes, layered silk robes, embroidery and intricate ornaments.
+- Use cinematic 3D animation rendering, sophisticated materials, dramatic lighting and beautiful fantasy environments.
+- The final image must look like a frame from a professional Chinese 3D Donghua animation film.
+- Avoid photorealism, live-action photography, western cartoon styles and ordinary generic 3D models.
 - For Chinese 3D Donghua, strictly imitate the visual aesthetics of high-end Chinese 3D animated fantasy films.
 - Use stylized Chinese anime character faces, elegant facial features, large expressive eyes, smooth polished 3D skin, and carefully designed hairstyles.
 - Characters must look like professionally animated Chinese 3D Donghua characters, NOT real humans.
