@@ -139,7 +139,6 @@ export async function onRequestPost({ request, env }) {
         return fail("Deskripsi terlalu panjang.");
       }
 
-      
       // PILIHAN GAYA
       const styles = {
         realistic:
@@ -152,16 +151,16 @@ export async function onRequestPost({ request, env }) {
           "High quality Japanese 2D anime illustration, expressive anime characters, detailed anime backgrounds",
 
         donghua:
-          "High quality Chinese 3D Donghua animation style, elegant Chinese anime character design, beautiful 3D rendered characters, expressive faces, detailed flowing hair, intricate traditional Chinese clothing, cinematic lighting, sophisticated 3D animation aesthetics, rich colors",
+          "High-end Chinese 3D Donghua animated feature film style, beautiful stylized Chinese anime characters, elegant faces, detailed flowing hair, elaborate traditional Chinese fantasy clothing, polished cinematic 3D rendering",
 
         anime3d:
           "High quality 3D anime animation style, stylized 3D characters, expressive faces, detailed materials, beautiful cinematic lighting",
 
         xianxia:
-          "Chinese Xianxia fantasy 3D Donghua style, immortal cultivators, ancient Chinese fantasy architecture, mystical mountains, flowing robes, magical atmosphere, cinematic fantasy lighting",
+          "Chinese Xianxia 3D Donghua fantasy film style, immortal cultivators, elegant Chinese anime faces, ancient Chinese fantasy architecture, mystical mountains, flowing robes, magical atmosphere",
 
         wuxia:
-          "Chinese Wuxia 3D animation style, martial arts heroes, traditional Chinese ancient world, elegant swordsmanship atmosphere, detailed traditional costumes, cinematic action composition",
+          "Chinese Wuxia 3D Donghua animation film style, martial arts heroes, elegant Chinese anime character design, traditional Chinese costumes, swordsmanship and cinematic action",
 
         cute3d:
           "Adorable high quality 3D anime style, cute expressive characters, soft lighting, charming proportions, colorful detailed environments",
@@ -173,55 +172,75 @@ export async function onRequestPost({ request, env }) {
           "Beautiful professional digital illustration, detailed artistic composition, rich colors, refined artwork"
       };
 
-
       // PILIHAN KOMPOSISI
       const ratios = {
-        "1:1":
-          "Square composition, centered subject, balanced framing",
-        "16:9":
-          "Wide landscape composition, horizontal framing, cinematic scenery",
-        "9:16":
-          "Vertical portrait composition, vertical framing, subject arranged vertically"
+        "1:1": {
+          description: "Square composition, centered subject, balanced framing",
+          width: 1024,
+          height: 1024
+        },
+
+        "16:9": {
+          description: "Wide landscape composition, horizontal cinematic framing",
+          width: 1280,
+          height: 720
+        },
+
+        "9:16": {
+          description: "Vertical portrait composition, vertical framing",
+          width: 720,
+          height: 1280
+        }
       };
 
-      const selectedStyle =
-        styles[body.style] || styles.realistic;
+      const styleKey = String(body.style || "realistic");
+      const selectedStyle = styles[styleKey] || styles.realistic;
 
-      const selectedRatio =
-        ratios[body.ratio] || ratios["1:1"];
+      const ratioKey = String(body.ratio || "1:1");
+      const selectedRatio = ratios[ratioKey] || ratios["1:1"];
 
-      
+      // DETEKSI GAYA DONGHUA
+      const isDonghua = [
+        "donghua",
+        "xianxia",
+        "wuxia"
+      ].includes(styleKey);
+
+      // ATURAN PROMPT KHUSUS
+      const specialRules = isDonghua
+        ? `
+SPECIAL CHINESE 3D DONGHUA RULES:
+- The result must look like a frame from a high-budget Chinese 3D Donghua animated film.
+- Characters must look like stylized Chinese 3D anime characters, NOT real human actors.
+- Beautiful refined Chinese anime facial features, elegant eyes, smooth polished 3D skin and harmonious facial proportions.
+- Detailed long flowing hair with carefully rendered individual strands.
+- Elaborate traditional Chinese fantasy clothing, layered silk robes, embroidery and intricate ornaments.
+- Sophisticated high-quality 3D character modeling and polished animation-film rendering.
+- Cinematic fantasy lighting, beautiful atmospheric depth and detailed Chinese fantasy environments.
+- Preserve the requested character, objects, actions and setting.
+- Avoid photorealistic photography, live-action actors, western cartoon designs and generic plastic-looking 3D models.
+`
+        : `
+GENERAL VISUAL RULES:
+- Preserve the user's original description and intention.
+- Keep every requested object, person, animal, activity and location.
+- Improve composition, lighting, depth, textures and atmosphere.
+- Respect the selected visual style.
+`;
+
       // AI PROMPT ENHANCER
       const enhanced = await env.AI.run(
         "@cf/meta/llama-3.1-8b-instruct-fast",
         {
-          prompt: `You are an expert professional AI image prompt engineer.
+          prompt: `You are a professional AI image prompt engineer.
 
-Your task is to transform the user's description into a highly detailed, professional English image-generation prompt.
+Transform the user's description into a detailed professional English image-generation prompt.
 
 STRICT RULES:
-- For Chinese 3D Donghua, strictly use the visual style of high-budget Chinese 3D animated fantasy films.
-- Create beautiful stylized 3D Chinese anime characters, not realistic human beings.
-- Use refined anime facial features, smooth porcelain-like 3D skin, expressive eyes, elegant eyebrows and beautiful character designs.
-- Create detailed flowing hair with individual strands and realistic 3D hair movement.
-- Use elaborate traditional Chinese fantasy costumes, layered silk robes, embroidery and intricate ornaments.
-- Use cinematic 3D animation rendering, sophisticated materials, dramatic lighting and beautiful fantasy environments.
-- The final image must look like a frame from a professional Chinese 3D Donghua animation film.
-- Avoid photorealism, live-action photography, western cartoon styles and ordinary generic 3D models.
-- For Chinese 3D Donghua, strictly imitate the visual aesthetics of high-end Chinese 3D animated fantasy films.
-- Use stylized Chinese anime character faces, elegant facial features, large expressive eyes, smooth polished 3D skin, and carefully designed hairstyles.
-- Characters must look like professionally animated Chinese 3D Donghua characters, NOT real humans.
-- Use elaborate traditional Chinese clothing, flowing silk fabrics, detailed embroidery, and fantasy accessories.
-- Use cinematic 3D animation rendering, beautiful fantasy environments, dramatic lighting, and highly detailed 3D backgrounds.
-- Avoid photorealistic photography, live-action appearance, and ordinary realistic human faces.
-- Preserve the exact meaning and original intention.
-- Keep every requested object, person, animal, activity and location.
-- Never remove or replace important details.
+${specialRules}
+
+- Never remove or replace important requested details.
 - Never invent unrelated objects, people or scenery.
-- Improve visual realism, composition, lighting, depth, textures and atmosphere.
-- Describe subjects clearly and naturally.
-- Use professional photography and visual-art terminology when appropriate.
-- Respect the requested visual style.
 - Respect the requested image composition and aspect ratio.
 - Do not add text, logos or watermarks unless explicitly requested.
 - Return ONLY the final English image prompt.
@@ -234,7 +253,7 @@ VISUAL STYLE:
 ${selectedStyle}
 
 IMAGE COMPOSITION:
-${selectedRatio}
+${selectedRatio.description}
 
 FINAL IMAGE PROMPT:`,
           max_tokens: 512
@@ -247,20 +266,48 @@ FINAL IMAGE PROMPT:`,
           ? enhanced.response.trim()
           : message;
 
+      const donghuaPrefix = isDonghua
+        ? "High-end Chinese 3D Donghua animated feature film, stylized Chinese anime character design, sophisticated polished 3D animation rendering, "
+        : "";
+
       const finalPrompt = (
+        donghuaPrefix +
         enhancedPrompt +
         ". Visual style: " + selectedStyle +
-        ". Composition: " + selectedRatio
-      ).slice(0, 2048);
+        ". Composition: " + selectedRatio.description
+      ).slice(0, 3000);
 
-      // GENERATE GAMBAR
-      const result = await env.AI.run(
-        "@cf/black-forest-labs/flux-1-schnell",
-        {
-          prompt: finalPrompt,
-          steps: 4
-        }
-      );
+      let result;
+
+      // GENERATOR DONGHUA: FLUX.2 KLEIN 9B
+      if (isDonghua) {
+        const form = new FormData();
+
+        form.append("prompt", finalPrompt);
+        form.append("width", String(selectedRatio.width));
+        form.append("height", String(selectedRatio.height));
+
+        const serialized = new Response(form);
+
+        result = await env.AI.run(
+          "@cf/black-forest-labs/flux-2-klein-9b",
+          {
+            multipart: {
+              body: serialized.body,
+              contentType: serialized.headers.get("content-type")
+            }
+          }
+        );
+      } else {
+        // GAYA LAIN TETAP MENGGUNAKAN FLUX SCHNELL
+        result = await env.AI.run(
+          "@cf/black-forest-labs/flux-1-schnell",
+          {
+            prompt: finalPrompt,
+            steps: 4
+          }
+        );
+      }
 
       if (!result.image) {
         throw new Error("Model tidak mengembalikan gambar.");
@@ -268,10 +315,9 @@ FINAL IMAGE PROMPT:`,
 
       return Response.json({
         success: true,
-        image: "data:image/jpeg;base64," + result.image
+        image: "data:image/png;base64," + result.image
       });
     }
-
 
     // 5. AI EDIT FOTO
     if (mode === "photo-edit") {
@@ -338,13 +384,12 @@ FINAL IMAGE PROMPT:`,
 
       return Response.json({
         success: true,
-        image: "data:image/jpeg;base64," + result.image
+        image: "data:image/png;base64," + result.image
       });
     }
 
     // 6. AI ANALISIS FOTO
     if (mode === "photo-analyze") {
-      // Persetujuan lisensi Meta
       await env.AI.run(
         "@cf/meta/llama-3.2-11b-vision-instruct",
         {
@@ -387,7 +432,7 @@ FINAL IMAGE PROMPT:`,
     return Response.json(
       {
         error:
-          "Layanan AI mengalami kendala. Periksa model, format foto, dan kuota Cloudflare."
+          "Layanan AI mengalami kendala. Periksa ketersediaan model, format foto, dan kuota Cloudflare."
       },
       { status: 500 }
     );
