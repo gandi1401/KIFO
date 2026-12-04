@@ -169,23 +169,28 @@ export async function onRequestPost({ request, env }) {
       const selectedRatio =
         ratios[body.ratio] || ratios["1:1"];
 
+      
       // AI PROMPT ENHANCER
       const enhanced = await env.AI.run(
         "@cf/meta/llama-3.1-8b-instruct-fast",
         {
-          prompt: `You are a professional AI image prompt engineer.
+          prompt: `You are an expert professional AI image prompt engineer.
 
-Convert the user's description into a detailed English image prompt.
+Your task is to transform the user's description into a highly detailed, professional English image-generation prompt.
 
-RULES:
-- Preserve the user's original intention.
-- Keep all requested objects, people, activities and locations.
-- Never remove important details.
-- Improve composition, lighting, textures and background.
-- Do not invent unrelated objects.
-- Follow the selected visual style and composition.
-- Return only the final image prompt.
-- Do not include explanations.
+STRICT RULES:
+- Preserve the exact meaning and original intention.
+- Keep every requested object, person, animal, activity and location.
+- Never remove or replace important details.
+- Never invent unrelated objects, people or scenery.
+- Improve visual realism, composition, lighting, depth, textures and atmosphere.
+- Describe subjects clearly and naturally.
+- Use professional photography and visual-art terminology when appropriate.
+- Respect the requested visual style.
+- Respect the requested image composition and aspect ratio.
+- Do not add text, logos or watermarks unless explicitly requested.
+- Return ONLY the final English image prompt.
+- Do not include explanations, headings or quotation marks.
 
 USER DESCRIPTION:
 ${message}
@@ -197,7 +202,7 @@ IMAGE COMPOSITION:
 ${selectedRatio}
 
 FINAL IMAGE PROMPT:`,
-          max_tokens: 400
+          max_tokens: 512
         }
       );
 
@@ -231,6 +236,7 @@ FINAL IMAGE PROMPT:`,
         image: "data:image/jpeg;base64," + result.image
       });
     }
+
 
     // 5. AI EDIT FOTO
     if (mode === "photo-edit") {
